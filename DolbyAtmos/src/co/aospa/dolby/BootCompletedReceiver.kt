@@ -10,6 +10,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.preference.PreferenceManager
+import co.aospa.dolby.service.AppProfileMonitorService
 
 private const val TAG = "DolbyAtmos-Boot"
 
@@ -30,6 +32,16 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 {
                     try {
                         DolbyController.getInstance(context.applicationContext).onBootCompleted()
+                        val prefs =
+                            PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+                        if (
+                            prefs.getBoolean(
+                                AppProfileMonitorService.PREF_MONITORING_ENABLED,
+                                false,
+                            )
+                        ) {
+                            AppProfileMonitorService.startMonitoring(context.applicationContext)
+                        }
                     } catch (t: Throwable) {
                         Log.e(TAG, "Failed to restore Dolby state", t)
                     } finally {

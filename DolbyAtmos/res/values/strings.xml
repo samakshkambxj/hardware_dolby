@@ -115,6 +115,7 @@
     <string name="dolby_section_profile_meta">Per-device tuning</string>
     <string name="dolby_section_sound">Sound</string>
     <string name="dolby_section_devices">Devices</string>
+    <string name="dolby_section_apps">Apps</string>
     <string name="dolby_phone_speaker">Phone speaker</string>
     <string name="dolby_headphones">Headphones</string>
     <string name="dolby_profile_movie">Movie</string>
@@ -188,6 +189,34 @@
     <string name="dolby_reverb_suppression_summary">Removes unwanted room reverb from the mix</string>
     <string name="dolby_reverb_amount">Reverb suppression amount</string>
     <string name="dolby_reverb_amount_summary">How aggressively reverb is removed</string>
+
+    <!-- Per-app audio profiles -->
+    <string name="app_profiles_title">Per-app audio profiles</string>
+    <string name="app_profiles_section_meta">Per-app sound</string>
+    <string name="app_profiles_back">Back</string>
+    <string name="app_profiles_description">Automatically switch Dolby profiles based on the active app</string>
+    <string name="app_profiles_search_hint">Search apps…</string>
+    <string name="app_profiles_no_apps">No apps found</string>
+    <string name="app_profiles_loading">Loading apps…</string>
+    <string name="app_profiles_clear_all">Clear all app profiles</string>
+    <string name="app_profiles_clear_all_message">Remove every per-app assignment and restore the default profile?</string>
+    <string name="app_profiles_manage">Manage app profiles</string>
+    <string name="app_profiles_default">Default</string>
+    <string name="app_profiles_change">Change profile</string>
+    <string name="app_profiles_filter_all">All (%1$d)</string>
+    <string name="app_profiles_filter_assigned">Assigned (%1$d)</string>
+    <string name="app_profiles_refresh">Refresh apps</string>
+    <string name="app_profiles_auto_switch">Auto-switch profiles</string>
+    <string name="app_profiles_show_toasts">Show profile notifications</string>
+    <string name="app_profiles_permission_title">Usage access required</string>
+    <string name="app_profiles_permission_message">Allow Dolby Atmos to see the active app so it can apply your per-app profiles.</string>
+    <string name="app_profiles_permission_grant">Grant permission</string>
+    <string name="app_profiles_unknown_error">Unable to load installed apps</string>
+    <string name="app_profile_reset_toast">Profile reset to default</string>
+    <string name="app_profile_set_toast">Profile set to %1$s</string>
+    <string name="app_profiles_cleared_toast">All app profiles cleared</string>
+    <string name="app_profile_switch_toast">Dolby: %1$s (%2$s)</string>
+    <string name="app_profile_restore_toast">Dolby: %1$s (Default)</string>
 
     <!-- AutoEQ -->
     <string name="dolby_autoeq_title">Apply AutoEQ profile</string>

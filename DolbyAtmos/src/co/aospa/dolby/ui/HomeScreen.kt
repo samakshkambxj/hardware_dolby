@@ -130,6 +130,7 @@ fun HomeScreen(
     onHeadphoneVirtualizer: (Boolean) -> Unit,
     onStereo: (Int) -> Unit,
     onOpenEqualizer: () -> Unit,
+    onOpenAppProfiles: () -> Unit,
     onReset: () -> Unit,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
@@ -228,6 +229,12 @@ fun HomeScreen(
                             onHeadphoneVirtualizer = onHeadphoneVirtualizer,
                             onStereo = onStereo,
                         )
+
+                        SectionLabel(
+                            title = stringResource(R.string.dolby_section_apps),
+                            meta = stringResource(R.string.app_profiles_section_meta),
+                        )
+                        AppProfileSettingsCard(onManageClick = onOpenAppProfiles)
 
                         ResetButton(enabled = state.enabled, onClick = { showReset = true })
                     }

@@ -9,6 +9,7 @@
 package co.aospa.dolby.ui
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import android.content.Intent
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -70,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -103,6 +105,7 @@ fun DolbyApp(
     initialTab: DolbyTab = DolbyTab.Home,
 ) {
     val state by dolbyViewModel.uiState.collectAsState()
+    val context = LocalContext.current
     val tabs = remember { DolbyTab.entries }
     val pagerState = rememberPagerState(initialPage = initialTab.ordinal) { tabs.size }
     val tab = tabs[pagerState.currentPage]
@@ -193,6 +196,11 @@ fun DolbyApp(
                                 onHeadphoneVirtualizer = dolbyViewModel::setHeadphoneVirtualizer,
                                 onStereo = dolbyViewModel::setStereo,
                                 onOpenEqualizer = { selectTab(DolbyTab.Equalizer) },
+                                onOpenAppProfiles = {
+                                    context.startActivity(
+                                        Intent(context, AppProfileActivity::class.java)
+                                    )
+                                },
                                 onReset = {
                                     dolbyViewModel.resetProfile()
                                     equalizerViewModel.reload()

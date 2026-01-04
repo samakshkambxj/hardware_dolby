@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -74,6 +76,16 @@
             android:name=".SummaryProvider"
             android:authorities="co.aospa.dolby.summary">
         </provider>
+
+        <activity
+            android:name=".ui.AppProfileActivity"
+            android:label="@string/app_profiles_title"
+            android:exported="false" />
+
+        <service
+            android:name=".service.AppProfileMonitorService"
+            android:exported="false"
+            android:enabled="true" />
 
     </application>
 </manifest>
