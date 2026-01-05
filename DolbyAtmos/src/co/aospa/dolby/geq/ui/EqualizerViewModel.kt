@@ -359,6 +359,23 @@ class EqualizerViewModel(
         return null
     }
 
+    fun importPreset(preset: Preset): PresetNameValidationError? {
+        validatePresetName(preset.name)?.let {
+            return it
+        }
+        val imported =
+            preset.copy(
+                name = preset.name.trim(),
+                isUserDefined = true,
+                isMutated = false,
+            )
+        // Reserve the name immediately so a batch import cannot accept duplicates before the
+        // preferences listener emits its next list.
+        _presets.value = listOf(imported) + _presets.value
+        viewModelScope.launch { repository.addPreset(imported) }
+        return null
+    }
+
     /**
      * Persists edits to the selected user preset in place.
      *

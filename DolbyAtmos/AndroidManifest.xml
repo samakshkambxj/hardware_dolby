@@ -61,6 +61,16 @@
             </intent-filter>
         </activity>
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="co.aospa.dolby.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <service
             android:name=".DolbyTileService"
             android:icon="@drawable/ic_dolby_qs"
@@ -76,6 +86,11 @@
             android:name=".SummaryProvider"
             android:authorities="co.aospa.dolby.summary">
         </provider>
+
+        <activity
+            android:name=".geq.PresetImportExportActivity"
+            android:label="@string/preset_import_export"
+            android:exported="false" />
 
         <activity
             android:name=".ui.AppProfileActivity"

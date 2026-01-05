@@ -218,6 +218,28 @@
     <string name="app_profile_switch_toast">Dolby: %1$s (%2$s)</string>
     <string name="app_profile_restore_toast">Dolby: %1$s (Default)</string>
 
+    <!-- Preset import/export -->
+    <string name="preset_import_export">Import/export presets</string>
+    <string name="preset_import_title">Import presets</string>
+    <string name="preset_import_summary">Restore presets from an .ldp file or clipboard</string>
+    <string name="preset_export_single">Export preset</string>
+    <string name="preset_import_single">Single file</string>
+    <string name="preset_import_batch_short">Batch</string>
+    <string name="preset_export_batch">Export all presets</string>
+    <string name="preset_copy_clipboard">Copy to clipboard</string>
+    <string name="preset_paste_clipboard">From clipboard</string>
+    <string name="preset_share">Share preset</string>
+    <string name="preset_export_success">Preset exported successfully</string>
+    <string name="preset_import_named_success">Preset \'%1$s\' imported</string>
+    <string name="preset_batch_export_success">Exported %1$d presets</string>
+    <string name="preset_batch_import_success">Imported %1$d of %2$d presets</string>
+    <string name="preset_operation_failed">Operation failed: %1$s</string>
+    <string name="preset_custom_presets">Your custom presets</string>
+    <string name="preset_clipboard_success">Preset copied to clipboard</string>
+    <string name="preset_processing">Processing…</string>
+    <string name="preset_batch_export_prompt">Export all %1$d custom presets to one file?</string>
+    <string name="preset_export_all">Export all</string>
+
     <!-- AutoEQ -->
     <string name="dolby_autoeq_title">Apply AutoEQ profile</string>
     <string name="dolby_autoeq_applied">Applied AutoEQ for %1$s</string>

@@ -12,6 +12,7 @@
 
 package co.aospa.dolby.geq.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -54,6 +55,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
@@ -116,6 +118,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -126,6 +129,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
+import co.aospa.dolby.geq.PresetImportExportActivity
 import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
@@ -149,6 +153,7 @@ fun ModernEqualizerScreen(
     bottomPadding: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val presets by viewModel.presets.collectAsState()
     val preset by viewModel.preset.collectAsState()
     val reloading by viewModel.reloading.collectAsState()
@@ -189,6 +194,22 @@ fun ModernEqualizerScreen(
                             LoadingIndicator(
                                 modifier = Modifier.padding(end = 8.dp).size(24.dp),
                             )
+                        }
+                        DolbyTooltip(text = stringResource(R.string.preset_import_export)) {
+                            IconButton(
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(context, PresetImportExportActivity::class.java)
+                                    )
+                                },
+                                enabled = enabled,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ImportExport,
+                                    contentDescription =
+                                        stringResource(R.string.preset_import_export),
+                                )
+                            }
                         }
                         DolbyTooltip(text = stringResource(R.string.dolby_autoeq_title)) {
                             IconButton(
