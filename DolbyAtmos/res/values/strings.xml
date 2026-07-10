@@ -18,6 +18,7 @@
     <string name="dolby_max">Max</string>
     <string name="dolby_unknown">Unknown</string>
     <string name="dolby_retry">Retry</string>
+    <string name="dolby_close">Close</string>
     <string name="dolby_on_with_profile">On (%1$s)</string>
     <string name="dolby_category_settings">Settings</string>
     <string name="dolby_bass_enhancer">Bass enhancer</string>
@@ -187,5 +188,21 @@
     <string name="dolby_reverb_suppression_summary">Removes unwanted room reverb from the mix</string>
     <string name="dolby_reverb_amount">Reverb suppression amount</string>
     <string name="dolby_reverb_amount_summary">How aggressively reverb is removed</string>
+
+    <!-- AutoEQ -->
+    <string name="dolby_autoeq_title">Apply AutoEQ profile</string>
+    <string name="dolby_autoeq_applied">Applied AutoEQ for %1$s</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
+    <string name="dolby_autoeq_search_hint">Search headphone profiles…</string>
+    <string name="dolby_autoeq_currently_applied">Currently applied</string>
+    <string name="dolby_autoeq_clear">Clear search</string>
+    <string name="dolby_autoeq_search">Search</string>
+    <string name="dolby_autoeq_active">Active profile</string>
+    <string name="dolby_autoeq_selected">Selected profile</string>
+    <string name="dolby_autoeq_download_failed">Failed to download profile for %1$s</string>
+    <string name="dolby_autoeq_load_failed">Failed to load AutoEQ profiles</string>
+    <string name="dolby_autoeq_loading">Loading AutoEQ profiles…</string>
+    <string name="dolby_autoeq_no_results">No matching headphone profiles</string>
+    <string name="dolby_autoeq_results_count">%1$d profiles</string>
 
 </resources>

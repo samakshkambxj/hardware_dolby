@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
@@ -159,6 +160,7 @@ fun ModernEqualizerScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showManagePresets by remember { mutableStateOf(false) }
+    var showAutoEqDialog by remember { mutableStateOf(false) }
     var viewMode by remember { mutableStateOf(EqualizerViewMode.CURVE) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -187,6 +189,17 @@ fun ModernEqualizerScreen(
                             LoadingIndicator(
                                 modifier = Modifier.padding(end = 8.dp).size(24.dp),
                             )
+                        }
+                        DolbyTooltip(text = stringResource(R.string.dolby_autoeq_title)) {
+                            IconButton(
+                                onClick = { showAutoEqDialog = true },
+                                enabled = enabled,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Headphones,
+                                    contentDescription = stringResource(R.string.dolby_autoeq_title),
+                                )
+                            }
                         }
                         Box(modifier = Modifier.padding(end = 8.dp)) {
                         SplitButtonLayout(
@@ -365,6 +378,13 @@ fun ModernEqualizerScreen(
                 scope.launch { snackbarHostState.showSnackbar(deletedMessage) }
             },
             onDismiss = { showManagePresets = false },
+        )
+    }
+
+    if (showAutoEqDialog) {
+        AutoEqSelectionDialog(
+            viewModel = viewModel,
+            onDismiss = { showAutoEqDialog = false },
         )
     }
 }
