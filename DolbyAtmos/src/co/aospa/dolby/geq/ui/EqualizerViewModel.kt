@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -67,13 +68,19 @@ class EqualizerViewModel(
     private val _isSearchLoading = MutableStateFlow(false)
     val isSearchLoading = _isSearchLoading.asStateFlow()
 
+    private val _autoEqReady = MutableStateFlow(false)
+
     @OptIn(FlowPreview::class)
     val filteredAutoEqList: StateFlow<List<IndexEntry>> =
-        _searchQuery
-            .debounce(250L)
-            .map { query ->
-                if (::autoEqRepository.isInitialized) {
-                    autoEqRepository.search(query)
+        combine(_searchQuery.debounce(250L), _autoEqReady) { query, ready -> query to ready }
+            .map { (query, ready) ->
+                if (ready && ::autoEqRepository.isInitialized) {
+                    try {
+                        autoEqRepository.search(query)
+                    } catch (e: Exception) {
+                        dlog(TAG, "AutoEQ search failed: ${e.message}")
+                        emptyList()
+                    }
                 } else {
                     emptyList()
                 }
@@ -154,9 +161,20 @@ class EqualizerViewModel(
         }
         viewModelScope.launch {
             _isSearchLoading.value = true
-            autoEqRepository.initialize()
-            _searchQuery.value = _searchQuery.value
-            _isSearchLoading.value = false
+            try {
+                autoEqRepository.initialize()
+                _autoEqReady.value = true
+            } catch (e: Exception) {
+                dlog(TAG, "Error initializing AutoEQ: ${e.message}")
+                Toast.makeText(
+                        ctx,
+                        R.string.dolby_autoeq_load_failed,
+                        Toast.LENGTH_SHORT,
+                    )
+                    .show()
+            } finally {
+                _isSearchLoading.value = false
+            }
         }
     }
 
@@ -186,6 +204,14 @@ class EqualizerViewModel(
                         )
                         .show()
                 }
+            } catch (e: Exception) {
+                dlog(TAG, "Error downloading AutoEQ profile: ${e.message}")
+                Toast.makeText(
+                        ctx,
+                        ctx.getString(R.string.dolby_autoeq_download_failed, entry.name),
+                        Toast.LENGTH_SHORT,
+                    )
+                    .show()
             } finally {
                 _isSearchLoading.value = false
             }
