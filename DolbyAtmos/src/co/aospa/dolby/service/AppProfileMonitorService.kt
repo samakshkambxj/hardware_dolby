@@ -29,6 +29,7 @@ class AppProfileMonitorService : Service() {
     private lateinit var dolbyController: DolbyController
     private var lastPackageName: String? = null
     private var originalProfile: Int = -1
+    private var hasOriginalProfile = false
     private var isMonitoring = false
     private var pendingSwitchRunnable: Runnable? = null
 
@@ -44,15 +45,43 @@ class AppProfileMonitorService : Service() {
         super.onCreate()
         appProfileManager = AppProfileManager(this)
         dolbyController = DolbyController.getInstance(this)
-        originalProfile = runCatching { dolbyController.profile }.getOrDefault(-1)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START_MONITORING -> startMonitoring()
+            ACTION_START_MONITORING -> {
+                captureOriginalProfile()
+                startMonitoring()
+            }
             ACTION_STOP_MONITORING -> stopMonitoring()
+            else -> {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+                if (prefs.getBoolean(PREF_MONITORING_ENABLED, false)) {
+                    captureOriginalProfile()
+                    startMonitoring()
+                } else {
+                    stopSelf()
+                }
+            }
         }
         return START_STICKY
+    }
+
+    private fun captureOriginalProfile() {
+        if (hasOriginalProfile) return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val persisted = prefs.getInt(PREF_ORIGINAL_PROFILE, -1)
+        originalProfile =
+            if (persisted >= 0) {
+                persisted
+            } else {
+                val current =
+                    prefs.getString(DolbyConstants.PREF_PROFILE, "0")?.toIntOrNull() ?: 0
+                prefs.edit().putInt(PREF_ORIGINAL_PROFILE, current).apply()
+                current
+            }
+        hasOriginalProfile = true
+        DolbyConstants.dlog(TAG, "Captured original profile: $originalProfile")
     }
 
     private fun startMonitoring() {
@@ -63,12 +92,18 @@ class AppProfileMonitorService : Service() {
     }
 
     private fun stopMonitoring() {
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .edit()
+            .remove(PREF_ORIGINAL_PROFILE)
+            .apply()
         if (!isMonitoring) return
         isMonitoring = false
         handler.removeCallbacks(checkForegroundAppRunnable)
         pendingSwitchRunnable?.let { switchHandler.removeCallbacks(it) }
         pendingSwitchRunnable = null
-        if (originalProfile >= 0) applyProfile(originalProfile)
+        if (hasOriginalProfile && originalProfile >= 0) applyProfile(originalProfile)
+        hasOriginalProfile = false
+        originalProfile = -1
         DolbyConstants.dlog(TAG, "Stopped monitoring foreground app")
     }
 
@@ -173,6 +208,7 @@ class AppProfileMonitorService : Service() {
         private const val CHECK_INTERVAL = 2_000L
         private const val SWITCH_DELAY = 300L
         const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
+        private const val PREF_ORIGINAL_PROFILE = "app_profile_original_profile"
         const val PREF_SHOW_TOASTS = "app_profile_show_toasts"
         const val ACTION_START_MONITORING = "co.aospa.dolby.START_MONITORING"
         const val ACTION_STOP_MONITORING = "co.aospa.dolby.STOP_MONITORING"
