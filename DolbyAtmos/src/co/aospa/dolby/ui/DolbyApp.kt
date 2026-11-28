@@ -80,10 +80,11 @@ import co.aospa.dolby.geq.ui.EqualizerViewModel
 enum class DolbyTab {
     Home,
     Equalizer,
+    Advanced,
 }
 
 /**
- * Hosts both destinations behind a floating two-item navigation bar.
+ * Hosts the Home, Equalizer and Advanced destinations behind a floating navigation bar.
  *
  * The scroll states live here so switching tabs does not lose the user's position.
  */
@@ -97,14 +98,21 @@ fun DolbyApp(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val homeScroll = rememberScrollState()
     val equalizerScroll = rememberScrollState()
+    val advancedScroll = rememberScrollState()
 
     // The equalizer is backed by the active profile's preference file. Reload whenever the
     // Home tab switches profile so edits never land in the previous profile.
     LaunchedEffect(state.profile) { equalizerViewModel.reload() }
 
     // Equalizer edits go straight to the controller, so refresh the Home summary when coming back.
-    LaunchedEffect(tab) {
-        if (tab == DolbyTab.Home) dolbyViewModel.refresh()
+    // The Tuning Lab is probed only when the Advanced tab is actually visible, and again when the
+    // active profile changes.
+    LaunchedEffect(tab, state.profile) {
+        when (tab) {
+            DolbyTab.Home -> dolbyViewModel.refresh()
+            DolbyTab.Advanced -> dolbyViewModel.refreshLabParams()
+            DolbyTab.Equalizer -> Unit
+        }
     }
 
     // Back from the equalizer returns to Home instead of leaving the app.
@@ -148,6 +156,27 @@ fun DolbyApp(
                             profileName = state.profileName,
                             scrollState = equalizerScroll,
                         )
+                    DolbyTab.Advanced ->
+                        AdvancedScreen(
+                            state = state,
+                            scrollState = advancedScroll,
+                            onBassLevel = dolbyViewModel::setBassLevel,
+                            onBassCurve = dolbyViewModel::setBassCurve,
+                            onMidLevel = dolbyViewModel::setMidLevel,
+                            onTrebleLevel = dolbyViewModel::setTrebleLevel,
+                            onVolumeLevelerAmount = dolbyViewModel::setVolumeLevelerAmount,
+                            onIeqAmount = dolbyViewModel::setIeqAmount,
+                            onDialogueDucking = dolbyViewModel::setDialogueDucking,
+                            onVirtualBass = dolbyViewModel::setVirtualBass,
+                            onReverbSuppression = dolbyViewModel::setReverbSuppression,
+                            onReverbAmount = dolbyViewModel::setReverbAmount,
+                            onLabParam = dolbyViewModel::setLabParam,
+                            onResetLab = dolbyViewModel::resetLabParams,
+                            onReset = {
+                                dolbyViewModel.resetProfile()
+                                equalizerViewModel.reload()
+                            },
+                        )
                 }
             }
 
@@ -175,7 +204,7 @@ private fun FloatingNavBar(
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp)
-                .widthIn(max = 300.dp)
+                .widthIn(max = 380.dp)
                 .fillMaxWidth()
                 .height(66.dp)
                 .shadow(elevation = 12.dp, shape = shape, clip = false)
@@ -194,7 +223,7 @@ private fun FloatingNavBar(
             filledIconRes = R.drawable.ic_home_filled,
             selected = selected,
             onSelect = onSelect,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(if (selected == DolbyTab.Home) 1.5f else 1f),
         )
         NavItem(
             tab = DolbyTab.Equalizer,
@@ -203,7 +232,16 @@ private fun FloatingNavBar(
             filledIconRes = R.drawable.ic_equalizer_filled,
             selected = selected,
             onSelect = onSelect,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(if (selected == DolbyTab.Equalizer) 1.5f else 1f),
+        )
+        NavItem(
+            tab = DolbyTab.Advanced,
+            labelRes = R.string.dolby_advanced,
+            iconRes = R.drawable.ic_advanced,
+            filledIconRes = R.drawable.ic_advanced,
+            selected = selected,
+            onSelect = onSelect,
+            modifier = Modifier.weight(if (selected == DolbyTab.Advanced) 1.5f else 1f),
         )
     }
 }

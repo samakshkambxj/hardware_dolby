@@ -469,7 +469,7 @@ private fun DeviceCard(
  * the value applies as soon as it is picked.
  */
 @Composable
-private fun ChoiceDialog(
+internal fun ChoiceDialog(
     title: String,
     entries: List<String>,
     selectedIndex: Int,
@@ -516,7 +516,7 @@ private fun ChoiceDialog(
 }
 
 @Composable
-private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -598,7 +598,7 @@ private const val STRENGTH_MIN = 4
 private const val STRENGTH_MAX = 64
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     @DrawableRes icon: Int,
     title: String,
     subtitle: String,
@@ -645,7 +645,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     @DrawableRes icon: Int,
     title: String,
     subtitle: String,
@@ -687,7 +687,7 @@ private fun ActionRow(
 }
 
 @Composable
-private fun RowIcon(@DrawableRes icon: Int) {
+internal fun RowIcon(@DrawableRes icon: Int) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier =
@@ -706,7 +706,7 @@ private fun RowIcon(@DrawableRes icon: Int) {
 }
 
 @Composable
-private fun ValuePill(text: String) {
+internal fun ValuePill(text: String) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = CircleShape,
@@ -725,7 +725,7 @@ private fun ValuePill(text: String) {
 }
 
 @Composable
-private fun Chevron() {
+internal fun Chevron() {
     Icon(
         painter = painterResource(id = R.drawable.ic_chevron_right),
         contentDescription = null,
@@ -743,7 +743,9 @@ private fun Sparkline(gains: List<Int>) {
         val step = size.width / (gains.size - 1).coerceAtLeast(1)
         gains.forEachIndexed { index, gain ->
             val x = index * step
-            val y = size.height / 2f - (gain / 100f) * (size.height / 2f - 2.dp.toPx())
+            val y =
+                size.height / 2f -
+                    (gain.coerceIn(-100, 100) / 100f) * (size.height / 2f - 2.dp.toPx())
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(
@@ -755,7 +757,7 @@ private fun Sparkline(gains: List<Int>) {
 }
 
 @Composable
-private fun ResetButton(enabled: Boolean, onClick: () -> Unit) {
+internal fun ResetButton(enabled: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     TextButton(
         onClick = onClick,
@@ -782,7 +784,7 @@ private fun ResetButton(enabled: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionLabel(title: String, meta: String) {
+internal fun SectionLabel(title: String, meta: String) {
     Row(
         modifier =
             Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 24.dp, bottom = 10.dp),
@@ -806,7 +808,7 @@ private fun SectionLabel(title: String, meta: String) {
 }
 
 @Composable
-private fun ResetDialog(profileName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun ResetDialog(profileName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
