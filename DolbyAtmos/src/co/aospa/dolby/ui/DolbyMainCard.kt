@@ -13,12 +13,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -203,11 +201,7 @@ internal fun DolbyMainCard(
     val logoScale by
         animateFloatAsState(
             targetValue = if (enabled) 1f else 0.94f,
-            animationSpec =
-                spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
+            animationSpec = DolbyBouncySpring,
             label = "dolby_logo_scale",
         )
     val logoRotation by
@@ -370,10 +364,10 @@ internal fun DolbyMainCard(
                         AnimatedContent(
                             targetState = enabled,
                             transitionSpec = {
-                                (scaleIn(thumbMotionScheme.fastSpatialSpec()) +
+                                (scaleIn(DolbyBouncySpring) +
                                         fadeIn(thumbMotionScheme.fastEffectsSpec()))
                                     .togetherWith(
-                                        scaleOut(thumbMotionScheme.fastSpatialSpec()) +
+                                        scaleOut(DolbyBouncySpring) +
                                             fadeOut(thumbMotionScheme.fastEffectsSpec())
                                     )
                             },

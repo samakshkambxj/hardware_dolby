@@ -130,8 +130,8 @@ fun AdvancedScreen(
                         )
                         AnimatedVisibility(
                             visible = state.bassLevel > 0,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
+                            enter = fadeIn() + expandVertically(animationSpec = DolbyBouncyIntSize),
+                            exit = fadeOut() + shrinkVertically(animationSpec = DolbyBouncyIntSize),
                         ) {
                             Column {
                                 AdvancedSliderRow(
@@ -168,8 +168,8 @@ fun AdvancedScreen(
                         )
                         AnimatedVisibility(
                             visible = state.midLevel > 0,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
+                            enter = fadeIn() + expandVertically(animationSpec = DolbyBouncyIntSize),
+                            exit = fadeOut() + shrinkVertically(animationSpec = DolbyBouncyIntSize),
                         ) {
                             AdvancedSliderRow(
                                 title = stringResource(id = R.string.dolby_mid_level),
@@ -193,8 +193,8 @@ fun AdvancedScreen(
                         )
                         AnimatedVisibility(
                             visible = state.trebleLevel > 0,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
+                            enter = fadeIn() + expandVertically(animationSpec = DolbyBouncyIntSize),
+                            exit = fadeOut() + shrinkVertically(animationSpec = DolbyBouncyIntSize),
                         ) {
                             AdvancedSliderRow(
                                 title = stringResource(id = R.string.dolby_treble_level),
@@ -260,8 +260,8 @@ fun AdvancedScreen(
                         )
                         AnimatedVisibility(
                             visible = state.reverbSuppression,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
+                            enter = fadeIn() + expandVertically(animationSpec = DolbyBouncyIntSize),
+                            exit = fadeOut() + shrinkVertically(animationSpec = DolbyBouncyIntSize),
                         ) {
                             AdvancedSliderRow(
                                 title = stringResource(id = R.string.dolby_reverb_amount),
@@ -477,8 +477,8 @@ private fun TuningLabCard(
 
         AnimatedVisibility(
             visible = expanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
+            enter = fadeIn() + expandVertically(animationSpec = DolbyBouncyIntSize),
+            exit = fadeOut() + shrinkVertically(animationSpec = DolbyBouncyIntSize),
         ) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 if (labParams.isEmpty()) {

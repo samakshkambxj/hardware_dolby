@@ -8,6 +8,7 @@ package co.aospa.dolby.ui
 
 import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
@@ -65,6 +66,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
@@ -378,9 +380,19 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
         ) {
             IEQ_OPTIONS.forEach { option ->
                 val selected = state.ieq == option.value
+                val selectionScale by
+                    animateFloatAsState(
+                        targetValue = if (selected) 1.06f else 0.96f,
+                        animationSpec = DolbyBouncySpring,
+                        label = "ieq_selection_scale",
+                    )
                 Surface(
                     modifier =
                         Modifier.weight(1f)
+                            .graphicsLayer {
+                                scaleX = selectionScale
+                                scaleY = selectionScale
+                            }
                             .clip(RoundedCornerShape(16.dp))
                             .selectable(
                                 selected = selected,
@@ -485,6 +497,11 @@ internal fun ChoiceDialog(
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
+                                .dolbyBouncySelection(
+                                    selected = index == selectedIndex,
+                                    selectedScale = 1.03f,
+                                    unselectedScale = 1f,
+                                )
                                 .clip(RoundedCornerShape(12.dp))
                                 .selectable(
                                     selected = index == selectedIndex,
@@ -607,6 +624,12 @@ internal fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val switchScale by
+        animateFloatAsState(
+            targetValue = if (checked) 1.08f else 0.94f,
+            animationSpec = DolbyBouncySpring,
+            label = "switch_selection_scale",
+        )
 
     Row(
         modifier =
@@ -640,7 +663,16 @@ internal fun SwitchRow(
             )
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            modifier =
+                Modifier.graphicsLayer {
+                    scaleX = switchScale
+                    scaleY = switchScale
+                },
+        )
     }
 }
 

@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import co.aospa.dolby.ui.DolbyBouncySpring
 
 /** Lightweight haptic wrapper used by the ported Lunaris components. */
 object HapticFeedbackHelper {
@@ -114,7 +115,7 @@ fun Modifier.expressivePress(
     val scale by
         animateFloatAsState(
             targetValue = if (pressed && enabled) scaleDown else 1f,
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            animationSpec = DolbyBouncySpring,
             label = "expressive_press_scale",
         )
     graphicsLayer {

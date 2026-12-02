@@ -16,12 +16,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -276,7 +274,7 @@ private fun NavItem(
     val iconScale by
         animateFloatAsState(
             targetValue = if (active) 1f else 0.9f,
-            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+            animationSpec = DolbyBouncySpring,
             label = "nav_icon_scale",
         )
 
@@ -354,12 +352,12 @@ private fun NavItem(
             visible = active,
             enter =
                 expandHorizontally(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = DolbyBouncyIntSize,
                     expandFrom = Alignment.Start,
                 ) + fadeIn(animationSpec = tween(durationMillis = 120)),
             exit =
                 shrinkHorizontally(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = DolbyBouncyIntSize,
                     shrinkTowards = Alignment.Start,
                 ) + fadeOut(animationSpec = tween(durationMillis = 120)),
         ) {

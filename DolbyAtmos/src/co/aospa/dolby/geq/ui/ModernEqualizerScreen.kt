@@ -116,6 +116,7 @@ import co.aospa.dolby.R
 import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
+import co.aospa.dolby.ui.dolbyBouncySelection
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -539,7 +540,11 @@ private fun ViewModePill(
 
     Surface(
         modifier =
-            modifier.height(48.dp).expressivePress(interactionSource, scaleDown = 0.96f).selectable(
+            modifier
+                .height(48.dp)
+                .dolbyBouncySelection(isSelected)
+                .expressivePress(interactionSource, scaleDown = 0.96f)
+                .selectable(
                 selected = isSelected,
                 interactionSource = interactionSource,
                 indication = null,
@@ -1185,6 +1190,7 @@ private fun BandModeTile(
         modifier =
             modifier
                 .height(78.dp)
+                .dolbyBouncySelection(isSelected)
                 .expressivePress(interactionSource, scaleDown = 0.95f)
                 .selectable(
                     selected = isSelected,
@@ -1420,7 +1426,9 @@ private fun ModernPresetSelector(
 
                     Surface(
                         modifier =
-                            Modifier.expressivePress(chipInteraction, scaleDown = 0.94f).selectable(
+                            Modifier.dolbyBouncySelection(selected)
+                                .expressivePress(chipInteraction, scaleDown = 0.94f)
+                                .selectable(
                                 selected = selected,
                                 interactionSource = chipInteraction,
                                 indication = null,

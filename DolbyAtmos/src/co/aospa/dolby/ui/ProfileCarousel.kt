@@ -10,12 +10,11 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -129,7 +128,7 @@ fun ProfileCarousel(
     LaunchedEffect(currentProfile) {
         val target = values.indexOfFirst { it.toInt() == currentProfile }
         if (target >= 0 && target != pagerState.currentPage && !pagerState.isScrollInProgress) {
-            pagerState.animateScrollToPage(target)
+            pagerState.animateScrollToPage(target, animationSpec = DolbyBouncySpring)
         }
     }
 
@@ -170,7 +169,12 @@ fun ProfileCarousel(
                     onClick = {
                         if (enabled) {
                             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            scope.launch { pagerState.animateScrollToPage(page) }
+                            scope.launch {
+                                pagerState.animateScrollToPage(
+                                    page,
+                                    animationSpec = DolbyBouncySpring,
+                                )
+                            }
                         }
                     },
                 )
@@ -185,11 +189,17 @@ fun ProfileCarousel(
             ) {
                 repeat(labels.size) { index ->
                     val selected = pagerState.currentPage == index
+                    val indicatorWidth by
+                        animateDpAsState(
+                            targetValue = if (selected) 24.dp else 6.dp,
+                            animationSpec = DolbyBouncyDp,
+                            label = "profile_indicator_width",
+                        )
 
                     Box(
                         modifier =
                             Modifier.padding(3.dp)
-                                .size(width = if (selected) 24.dp else 6.dp, height = 6.dp)
+                                .size(width = indicatorWidth, height = 6.dp)
                                 .clip(CircleShape)
                                 .background(
                                     if (selected) colors.primary else colors.outlineVariant
@@ -223,8 +233,14 @@ private fun ProfileCard(
     val iconScale by
         animateFloatAsState(
             targetValue = if (isSelected) 1f else 0.9f,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            animationSpec = DolbyBouncySpring,
             label = "profile_icon_scale",
+        )
+    val selectionScale by
+        animateFloatAsState(
+            targetValue = if (isSelected) 1.06f else 0.96f,
+            animationSpec = DolbyBouncySpring,
+            label = "profile_card_selection_scale",
         )
 
     val idle = rememberInfiniteTransition()
@@ -243,8 +259,8 @@ private fun ProfileCard(
         modifier =
             Modifier.fillMaxHeight()
                 .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
+                    scaleX = scale * selectionScale
+                    scaleY = scale * selectionScale
                     this.alpha = alpha
                     rotationY = tiltY
                     cameraDistance = 12f * density.density
