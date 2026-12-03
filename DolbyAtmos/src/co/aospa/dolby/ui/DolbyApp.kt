@@ -202,9 +202,9 @@ private fun FloatingNavBar(
         modifier =
             modifier
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 24.dp)
                 .padding(bottom = 16.dp)
-                .widthIn(max = 380.dp)
+                .widthIn(max = 320.dp)
                 .fillMaxWidth()
                 .height(66.dp)
                 .shadow(elevation = 12.dp, shape = shape, clip = false)
