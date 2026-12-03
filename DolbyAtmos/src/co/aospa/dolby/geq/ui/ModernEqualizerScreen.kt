@@ -151,7 +151,7 @@ fun ModernEqualizerScreen(
             DolbyTopAppBar(
                 title = stringResource(R.string.dolby_preset),
                 showTitle = showTitle,
-                scrolled = isScrolled,
+                scrolled = false,
                 actions = {
                     FilledTonalIconButton(
                         onClick = { showSaveDialog = true },
