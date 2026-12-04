@@ -4,8 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package co.aospa.dolby.ui
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -28,29 +31,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,7 +61,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
@@ -189,169 +189,164 @@ fun DolbyApp(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FloatingNavBar(
     selected: DolbyTab,
     onSelect: (DolbyTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(33.dp)
-
-    Row(
+    val view = LocalView.current
+    HorizontalFloatingToolbar(
+        expanded = true,
         modifier =
             modifier
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 16.dp)
-                .widthIn(max = 320.dp)
-                .fillMaxWidth()
-                .height(66.dp)
-                .shadow(elevation = 12.dp, shape = shape, clip = false)
-                .clip(shape)
-                .background(colors.surfaceContainer)
-                .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape)
-                .selectableGroup()
-                .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .padding(bottom = 16.dp),
+        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
     ) {
-        NavItem(
-            tab = DolbyTab.Home,
-            labelRes = R.string.dolby_home,
-            iconRes = R.drawable.ic_home,
-            filledIconRes = R.drawable.ic_home_filled,
-            selected = selected,
-            onSelect = onSelect,
-            modifier = Modifier.weight(if (selected == DolbyTab.Home) 1.5f else 1f),
-        )
-        NavItem(
-            tab = DolbyTab.Equalizer,
-            labelRes = R.string.dolby_equalizer,
-            iconRes = R.drawable.ic_equalizer,
-            filledIconRes = R.drawable.ic_equalizer_filled,
-            selected = selected,
-            onSelect = onSelect,
-            modifier = Modifier.weight(if (selected == DolbyTab.Equalizer) 1.5f else 1f),
-        )
-        NavItem(
-            tab = DolbyTab.Advanced,
-            labelRes = R.string.dolby_advanced,
-            iconRes = R.drawable.ic_advanced,
-            filledIconRes = R.drawable.ic_advanced,
-            selected = selected,
-            onSelect = onSelect,
-            modifier = Modifier.weight(if (selected == DolbyTab.Advanced) 1.5f else 1f),
-        )
+        Row(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NavToolbarItem(
+                tab = DolbyTab.Home,
+                labelRes = R.string.dolby_home,
+                iconRes = R.drawable.ic_home,
+                filledIconRes = R.drawable.ic_home_filled,
+                selected = selected == DolbyTab.Home,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onSelect(DolbyTab.Home)
+                },
+            )
+            NavToolbarItem(
+                tab = DolbyTab.Equalizer,
+                labelRes = R.string.dolby_equalizer,
+                iconRes = R.drawable.ic_equalizer,
+                filledIconRes = R.drawable.ic_equalizer_filled,
+                selected = selected == DolbyTab.Equalizer,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onSelect(DolbyTab.Equalizer)
+                },
+            )
+            NavToolbarItem(
+                tab = DolbyTab.Advanced,
+                labelRes = R.string.dolby_advanced,
+                iconRes = R.drawable.ic_advanced,
+                filledIconRes = R.drawable.ic_advanced,
+                selected = selected == DolbyTab.Advanced,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onSelect(DolbyTab.Advanced)
+                },
+            )
+        }
     }
 }
 
 @Composable
-private fun NavItem(
+private fun NavToolbarItem(
     tab: DolbyTab,
     @StringRes labelRes: Int,
     @DrawableRes iconRes: Int,
     @DrawableRes filledIconRes: Int,
-    selected: DolbyTab,
-    onSelect: (DolbyTab) -> Unit,
-    modifier: Modifier = Modifier,
+    selected: Boolean,
+    onClick: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val active = selected == tab
     val label = stringResource(id = labelRes)
-    val view = LocalView.current
-
     val container by
         animateColorAsState(
-            targetValue = if (active) colors.primaryContainer else Color.Transparent,
-            label = "nav_container",
+            targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+            label = "nav_item_container",
         )
     val content by
         animateColorAsState(
-            targetValue = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant,
-            label = "nav_content",
+            targetValue =
+                if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                },
+            label = "nav_item_content",
         )
-
-    // Selection pop: one gentle overshoot, never a wobble.
     val iconScale by
         animateFloatAsState(
-            targetValue = if (active) 1f else 0.9f,
+            targetValue = if (selected) 1f else 0.92f,
             animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
             label = "nav_icon_scale",
         )
 
     Row(
         modifier =
-            modifier
-                .fillMaxHeight()
-                .clip(CircleShape)
+            Modifier
+                .clip(RoundedCornerShape(50))
                 .background(container)
                 .selectable(
-                    selected = active,
+                    selected = selected,
                     role = Role.Tab,
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSelect(tab)
-                    },
+                    onClick = onClick,
                 )
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = if (selected) 16.dp else 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (tab == DolbyTab.Equalizer) {
-            AnimatedEqualizerIcon(
-                color = content,
-                modifier =
-                    Modifier.semantics {
-                            if (!active) contentDescription = label
-                        }
-                        .graphicsLayer {
+        CompositionLocalProvider(LocalContentColor provides content) {
+            if (tab == DolbyTab.Equalizer) {
+                AnimatedEqualizerIcon(
+                    color = content,
+                    modifier =
+                        Modifier.semantics {
+                            if (!selected) contentDescription = label
+                        }.graphicsLayer {
                             scaleX = iconScale
                             scaleY = iconScale
                         },
-            )
-        } else {
-            val idle = rememberInfiniteTransition()
-            val bob by
-                idle.animateFloat(
-                    initialValue = 0f,
-                    targetValue = -2.5f,
-                    animationSpec =
-                        infiniteRepeatable(
-                            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-                            repeatMode = RepeatMode.Reverse,
-                        ),
                 )
-            val tilt by
-                idle.animateFloat(
-                    initialValue = -4f,
-                    targetValue = 4f,
-                    animationSpec =
-                        infiniteRepeatable(
-                            animation = tween(durationMillis = 2100, easing = LinearEasing),
-                            repeatMode = RepeatMode.Reverse,
-                        ),
+            } else {
+                val idle = rememberInfiniteTransition(label = "nav_idle")
+                val bob by
+                    idle.animateFloat(
+                        initialValue = 0f,
+                        targetValue = -2.5f,
+                        animationSpec =
+                            infiniteRepeatable(
+                                animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+                                repeatMode = RepeatMode.Reverse,
+                            ),
+                        label = "nav_bob",
+                    )
+                val tilt by
+                    idle.animateFloat(
+                        initialValue = -4f,
+                        targetValue = 4f,
+                        animationSpec =
+                            infiniteRepeatable(
+                                animation = tween(durationMillis = 2100, easing = LinearEasing),
+                                repeatMode = RepeatMode.Reverse,
+                            ),
+                        label = "nav_tilt",
+                    )
+                Icon(
+                    painter = painterResource(id = if (selected) filledIconRes else iconRes),
+                    contentDescription = if (selected) null else label,
+                    tint = content,
+                    modifier =
+                        Modifier.size(21.dp)
+                            .offset(y = bob.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                                rotationZ = tilt
+                            },
                 )
-
-            Icon(
-                painter = painterResource(id = if (active) filledIconRes else iconRes),
-                contentDescription = if (active) null else label,
-                tint = content,
-                modifier =
-                    Modifier.size(21.dp)
-                        .offset(y = bob.dp)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                            rotationZ = tilt
-                        },
-            )
+            }
         }
 
-        // The label only exists on the active tab and grows out of the icon, the way the 17
-        // navbar collapses unselected tabs to their glyph.
         AnimatedVisibility(
-            visible = active,
+            visible = selected,
             enter =
                 expandHorizontally(
                     animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
