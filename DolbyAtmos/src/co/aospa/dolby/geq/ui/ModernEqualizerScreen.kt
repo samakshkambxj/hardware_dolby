@@ -528,13 +528,6 @@ private fun ModernEqualizerContent(
             ).alpha(if (enabled) 1f else 0.38f),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        DolbyPageHeading(
-            title = stringResource(R.string.dolby_preset),
-            subtitle = stringResource(R.string.dolby_equalizer_summary),
-            badgeText = "${preset.name} · ${bandMode.displayName}",
-            badgeIcon = Icons.Rounded.GraphicEq,
-        )
-
         ModernSettingsCard(
             title = stringResource(R.string.dolby_geq_preset),
             icon = Icons.Rounded.LibraryMusic,
