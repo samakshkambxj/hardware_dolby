@@ -323,6 +323,7 @@ private fun SoundCard(
                     id = R.string.dolby_graphic_equalizer_summary,
                     state.presetName.ifBlank { unknown },
                 ),
+            active = state.enabled,
             enabled = state.enabled,
             onClick = onOpenEqualizer,
             trailing = {
@@ -345,6 +346,7 @@ private fun SoundCard(
             icon = R.drawable.ic_dialogue,
             title = stringResource(id = R.string.dolby_dialogue_enhancer),
             subtitle = stringResource(id = R.string.dolby_dialogue_enhancer_summary),
+            active = state.dialogue > 0,
             enabled = state.enabled,
             onClick = { showDialogue = true },
             trailing = {
@@ -383,7 +385,11 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RowIcon(R.drawable.ic_equalizer)
+            RowIcon(
+                icon = R.drawable.ic_equalizer,
+                active = state.enabled,
+                enabled = state.enabled,
+            )
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -702,7 +708,7 @@ internal fun SwitchRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon)
+        RowIcon(icon = icon, active = checked, enabled = enabled)
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -732,6 +738,7 @@ internal fun ActionRow(
     subtitle: String,
     enabled: Boolean,
     onClick: () -> Unit,
+    active: Boolean = false,
     trailing: @Composable RowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -744,7 +751,7 @@ internal fun ActionRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon)
+        RowIcon(icon = icon, active = active, enabled = enabled)
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -768,19 +775,24 @@ internal fun ActionRow(
 }
 
 @Composable
-internal fun RowIcon(@DrawableRes icon: Int) {
+internal fun RowIcon(
+    @DrawableRes icon: Int,
+    active: Boolean = false,
+    enabled: Boolean = true,
+) {
     val colors = MaterialTheme.colorScheme
+    val accented = active && enabled
     Box(
         modifier =
             Modifier.size(38.dp)
                 .clip(RoundedCornerShape(13.dp))
-                .background(colors.surface),
+                .background(if (accented) colors.primaryContainer else colors.surface),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(id = icon),
             contentDescription = null,
-            tint = colors.onSurfaceVariant,
+            tint = if (accented) colors.primary else colors.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
     }

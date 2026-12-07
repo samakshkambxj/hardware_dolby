@@ -528,18 +528,14 @@ private fun ModernEqualizerContent(
             ).alpha(if (enabled) 1f else 0.38f),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ModernSettingsCard(
-            title = stringResource(R.string.dolby_geq_preset),
-            icon = Icons.Rounded.LibraryMusic,
-        ) {
-            ModernPresetSelector(
-                presets = presets,
-                currentPreset = preset,
-                customPresetCount = presets.count { it.isUserDefined },
-                enabled = enabled,
-                onPresetSelected = onPresetSelected,
-            )
-        }
+        PresetHeroCard(
+            presets = presets,
+            currentPreset = preset,
+            customPresetCount = presets.count { it.isUserDefined },
+            enabled = enabled,
+            isActive = enabled,
+            onPresetSelected = onPresetSelected,
+        )
 
         AnimatedVisibility(
             visible = !isBandModeCompatible && !isFlatPreset,
@@ -1400,237 +1396,232 @@ private fun BandModeToggle(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ModernPresetSelector(
+private fun PresetHeroCard(
     presets: List<Preset>,
     currentPreset: Preset,
     customPresetCount: Int,
     onPresetSelected: (Preset) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isActive: Boolean = true,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
+    val colorScheme = MaterialTheme.colorScheme
 
-    Column(
+    val containerColor by
+        animateColorAsState(
+            targetValue =
+                if (isActive) {
+                    colorScheme.primaryContainer
+                } else {
+                    colorScheme.surfaceContainerHigh
+                },
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            label = "preset_hero_bg",
+        )
+    val contentColor by
+        animateColorAsState(
+            targetValue =
+                if (isActive) {
+                    colorScheme.onPrimaryContainer
+                } else {
+                    colorScheme.onSurface
+                },
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            label = "preset_hero_fg",
+        )
+    val secondaryColor by
+        animateColorAsState(
+            targetValue =
+                if (isActive) {
+                    colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                } else {
+                    colorScheme.onSurfaceVariant
+                },
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            label = "preset_hero_secondary",
+        )
+    val accentColor by
+        animateColorAsState(
+            targetValue =
+                if (isActive) {
+                    colorScheme.primary
+                } else {
+                    colorScheme.outline
+                },
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            label = "preset_hero_accent",
+        )
+
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        shape = RoundedCornerShape(32.dp),
+        color = containerColor,
+        contentColor = contentColor,
     ) {
-        Box {
-            Surface(
-                modifier =
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(
-                        enabled = enabled,
-                        role = Role.Button
-                    ) {
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
-                        }
-                        expanded = true
-                    },
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    Surface(
+                        shape = CircleShape,
+                        color =
+                            if (isActive) {
+                                colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+                            } else {
+                                colorScheme.surfaceContainerHighest
+                            },
+                        modifier = Modifier.size(44.dp),
                     ) {
-                        if (currentPreset.isUserDefined) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(28.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Person,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Equalizer,
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp),
+                                tint = accentColor,
+                            )
                         }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.dolby_geq_preset),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = secondaryColor,
+                        )
                         Text(
                             text = currentPreset.name,
-                            style = MaterialTheme.typography.titleMediumEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            color = contentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    BadgedBox(
-                        badge = {
-                            if (customPresetCount > 0) {
-                                Badge {
-                                    Text(
-                                        text = customPresetCount.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                }
-                            }
-                        },
+                }
+
+                if (customPresetCount > 0) {
+                    Surface(
+                        shape = CircleShape,
+                        color =
+                            if (isActive) {
+                                colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+                            } else {
+                                colorScheme.surfaceContainerHighest
+                            },
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(
+                            text = "$customPresetCount custom",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = secondaryColor,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            maxLines = 1,
                         )
                     }
                 }
             }
 
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                presets.forEach { preset ->
-                    val isCurrent = preset.name == currentPreset.name
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(
-                                        text = preset.name,
-                                        style =
-                                            if (isCurrent) {
-                                                MaterialTheme.typography.bodyLargeEmphasized
-                                            } else {
-                                                MaterialTheme.typography.bodyLarge
-                                            },
-                                        color =
-                                            if (isCurrent) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    if (preset.isUserDefined) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Person,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                }
-                                if (isCurrent) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
-                        },
-                        onClick = {
-                            scope.launch {
-                                haptic.performHaptic(
-                                    HapticFeedbackHelper.HapticIntensity.CLICK
-                                )
-                            }
-                            onPresetSelected(preset)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
+            Text(
+                text =
+                    if (currentPreset.isUserDefined) {
+                        "Custom preset active"
+                    } else {
+                        "Choose a preset for your sound"
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+                color = secondaryColor,
+            )
 
-        if (presets.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                items(presets, key = { "${it.name}_${it.isUserDefined}_${it.bandMode.value}" }) {
-                    preset ->
-                    val selected = preset.name == currentPreset.name
-                    val chipInteraction = remember { MutableInteractionSource() }
-                    val chipBackground by
-                        animateColorAsState(
-                            targetValue =
-                                if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                            label = "preset_chip_bg",
-                        )
-                    val chipForeground by
-                        animateColorAsState(
-                            targetValue =
-                                if (selected) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                            label = "preset_chip_fg",
-                        )
-
-                    Surface(
-                        modifier =
-                            Modifier.expressivePress(chipInteraction, scaleDown = 0.94f).selectable(
-                                selected = selected,
-                                interactionSource = chipInteraction,
-                                indication = null,
-                                role = Role.Tab,
-                                onClick = {
-                                    if (!selected) {
-                                        scope.launch {
-                                            haptic.performHaptic(
-                                                HapticFeedbackHelper.HapticIntensity.CLICK
-                                            )
-                                        }
-                                        onPresetSelected(preset)
-                                    }
-                                },
-                            ),
-                        shape = CircleShape,
-                        color = chipBackground,
-                        contentColor = chipForeground,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            if (preset.isUserDefined) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                            Text(
-                                text = preset.name,
-                                style =
-                                    if (selected) {
-                                        MaterialTheme.typography.labelLargeEmphasized
-                                    } else {
-                                        MaterialTheme.typography.labelLarge
+            if (presets.isNotEmpty()) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    items(presets, key = { "${it.name}_${it.isUserDefined}_${it.bandMode.value}" }) { preset ->
+                        val selected = preset.name == currentPreset.name
+                        val chipInteraction = remember { MutableInteractionSource() }
+                        val chipBackground by
+                            animateColorAsState(
+                                targetValue =
+                                    when {
+                                        selected && isActive -> colorScheme.primary
+                                        selected -> colorScheme.secondaryContainer
+                                        isActive -> colorScheme.onPrimaryContainer.copy(alpha = 0.10f)
+                                        else -> colorScheme.surfaceContainerHighest
                                     },
-                                maxLines = 1,
+                                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                                label = "preset_chip_bg",
                             )
+                        val chipForeground by
+                            animateColorAsState(
+                                targetValue =
+                                    when {
+                                        selected && isActive -> colorScheme.onPrimary
+                                        selected -> colorScheme.onSecondaryContainer
+                                        isActive -> colorScheme.onPrimaryContainer
+                                        else -> colorScheme.onSurfaceVariant
+                                    },
+                                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                                label = "preset_chip_fg",
+                            )
+
+                        Surface(
+                            modifier =
+                                Modifier.expressivePress(chipInteraction, scaleDown = 0.94f).selectable(
+                                    selected = selected,
+                                    enabled = enabled,
+                                    interactionSource = chipInteraction,
+                                    indication = null,
+                                    role = Role.Tab,
+                                    onClick = {
+                                        if (!selected) {
+                                            scope.launch {
+                                                haptic.performHaptic(
+                                                    HapticFeedbackHelper.HapticIntensity.CLICK
+                                                )
+                                            }
+                                            onPresetSelected(preset)
+                                        }
+                                    },
+                                ),
+                            shape = CircleShape,
+                            color = chipBackground,
+                            contentColor = chipForeground,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (preset.isUserDefined) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Person,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                                Text(
+                                    text = preset.name,
+                                    style =
+                                        if (selected) {
+                                            MaterialTheme.typography.labelLargeEmphasized
+                                        } else {
+                                            MaterialTheme.typography.labelLarge
+                                        },
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
