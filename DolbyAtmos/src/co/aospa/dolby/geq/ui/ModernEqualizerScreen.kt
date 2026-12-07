@@ -77,6 +77,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
@@ -151,9 +153,20 @@ fun ModernEqualizerScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var viewMode by remember { mutableStateOf(EqualizerViewMode.CURVE) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val savedMessage = stringResource(R.string.dolby_preset_saved)
+    val deletedMessage = stringResource(R.string.dolby_preset_deleted)
+    val gainsResetMessage = stringResource(R.string.dolby_gains_reset)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = 96.dp),
+            )
+        },
         topBar = {
             DolbyTopAppBar(
                 title = stringResource(R.string.dolby_preset),
@@ -275,7 +288,13 @@ fun ModernEqualizerScreen(
 
     if (showSaveDialog) {
         SavePresetDialog(
-            onSave = { name -> viewModel.createNewPreset(name) },
+            onSave = { name ->
+                val result = viewModel.createNewPreset(name)
+                if (result == null) {
+                    scope.launch { snackbarHostState.showSnackbar(savedMessage) }
+                }
+                result
+            },
             onDismiss = { showSaveDialog = false },
         )
     }
@@ -289,6 +308,7 @@ fun ModernEqualizerScreen(
             onConfirm = {
                 viewModel.deletePreset(preset)
                 showDeleteDialog = false
+                scope.launch { snackbarHostState.showSnackbar(deletedMessage) }
             },
             onDismiss = { showDeleteDialog = false },
         )
@@ -303,6 +323,7 @@ fun ModernEqualizerScreen(
             onConfirm = {
                 viewModel.reset()
                 showResetDialog = false
+                scope.launch { snackbarHostState.showSnackbar(gainsResetMessage) }
             },
             onDismiss = { showResetDialog = false },
         )

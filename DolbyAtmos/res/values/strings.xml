@@ -68,6 +68,10 @@
     <string name="dolby_geq_preset_name_empty">Preset name can\'t be empty</string>
     <string name="dolby_geq_preset_name_too_long">Preset name is too long!</string>
     <string name="dolby_save_preset">Save preset</string>
+    <string name="dolby_preset_saved">Preset saved</string>
+    <string name="dolby_preset_deleted">Preset deleted</string>
+    <string name="dolby_gains_reset">Gains reset to defaults</string>
+    <string name="dolby_profile_reset">Profile reset to defaults</string>
     <string name="dolby_equalizer_summary">Shape your sound, frequency by frequency</string>
     <string name="dolby_eq_view_curve">Curve</string>
     <string name="dolby_eq_view_sliders">Sliders</string>

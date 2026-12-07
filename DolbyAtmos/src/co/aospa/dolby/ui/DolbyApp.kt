@@ -51,6 +51,8 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
 import co.aospa.dolby.geq.ui.EqualizerTab
 import co.aospa.dolby.geq.ui.EqualizerViewModel
+import kotlinx.coroutines.launch
 
 enum class DolbyTab {
     Home,
@@ -103,6 +108,9 @@ fun DolbyApp(
     val homeScroll = rememberScrollState()
     val equalizerScroll = rememberScrollState()
     val advancedScroll = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resetMessage = stringResource(R.string.dolby_profile_reset)
 
     // The equalizer is backed by the active profile's preference file. Reload whenever the
     // Home tab switches profile so edits never land in the previous profile.
@@ -167,6 +175,7 @@ fun DolbyApp(
                             onReset = {
                                 dolbyViewModel.resetProfile()
                                 equalizerViewModel.reload()
+                                scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                             },
                         )
                     DolbyTab.Equalizer ->
@@ -194,6 +203,7 @@ fun DolbyApp(
                             onReset = {
                                 dolbyViewModel.resetProfile()
                                 equalizerViewModel.reload()
+                                scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                             },
                         )
                 }
@@ -203,6 +213,11 @@ fun DolbyApp(
                 selected = tab,
                 onSelect = { tab = it },
                 modifier = Modifier.align(Alignment.BottomCenter),
+            )
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
             )
         }
     }
