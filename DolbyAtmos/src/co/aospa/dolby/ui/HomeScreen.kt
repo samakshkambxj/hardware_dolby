@@ -55,14 +55,17 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -514,9 +517,10 @@ private fun DeviceCard(
 }
 
 /**
- * Single-choice dialog, the way Settings renders a list of levels: radio rows, no confirm button,
+ * Single-choice sheet, the way Settings renders a list of levels: radio rows, no confirm button,
  * the value applies as soon as it is picked.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChoiceDialog(
     title: String,
@@ -525,11 +529,24 @@ internal fun ChoiceDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(Modifier.selectableGroup()) {
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
                 entries.forEachIndexed { index, label ->
                     Row(
                         modifier =
@@ -555,13 +572,14 @@ internal fun ChoiceDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.align(Alignment.End).padding(top = 8.dp),
+            ) {
                 Text(stringResource(id = android.R.string.cancel))
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable
