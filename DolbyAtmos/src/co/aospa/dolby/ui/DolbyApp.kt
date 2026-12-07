@@ -13,8 +13,8 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -30,6 +30,9 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +74,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
@@ -125,9 +129,24 @@ fun DolbyApp(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(Modifier.fillMaxSize()) {
-            Crossfade(
+            AnimatedContent(
                 targetState = tab,
-                animationSpec = tween(durationMillis = 180),
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val forward = targetState.ordinal > initialState.ordinal
+                    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+                    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                    (fadeIn(effects) +
+                            slideInHorizontally(spatial) { width ->
+                                if (forward) width / 10 else -width / 10
+                            })
+                        .togetherWith(
+                            fadeOut(effects) +
+                                slideOutHorizontally(spatial) { width ->
+                                    if (forward) -width / 10 else width / 10
+                                }
+                        )
+                },
                 label = "dolby_tab",
             ) { current ->
                 when (current) {
