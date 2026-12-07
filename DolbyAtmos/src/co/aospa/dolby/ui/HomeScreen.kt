@@ -247,11 +247,13 @@ private fun HomeHeader(
             modifier = Modifier.weight(1f),
         )
         Box {
-            IconButton(onClick = { menuExpanded = true }) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(id = R.string.dolby_more_options),
-                )
+            DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(id = R.string.dolby_more_options),
+                    )
+                }
             }
             DropdownMenu(
                 expanded = menuExpanded,

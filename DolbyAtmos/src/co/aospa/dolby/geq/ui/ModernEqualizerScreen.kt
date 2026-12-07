@@ -120,6 +120,7 @@ import co.aospa.dolby.R
 import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
+import co.aospa.dolby.ui.DolbyTooltip
 import co.aospa.dolby.ui.ExpressiveSlider
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -168,42 +169,50 @@ fun ModernEqualizerScreen(
                         Box(modifier = Modifier.padding(end = 8.dp)) {
                         SplitButtonLayout(
                             leadingButton = {
-                                SplitButtonDefaults.TonalLeadingButton(
-                                    onClick = { showSaveDialog = true },
-                                    colors =
-                                        ButtonDefaults.filledTonalButtonColors(
-                                            containerColor =
-                                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                        ),
+                                DolbyTooltip(
+                                    text = stringResource(R.string.dolby_save_preset)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Save,
-                                        contentDescription =
-                                            stringResource(R.string.dolby_save_preset),
-                                        modifier =
-                                            Modifier.size(SplitButtonDefaults.LeadingIconSize),
-                                    )
+                                    SplitButtonDefaults.TonalLeadingButton(
+                                        onClick = { showSaveDialog = true },
+                                        colors =
+                                            ButtonDefaults.filledTonalButtonColors(
+                                                containerColor =
+                                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Save,
+                                            contentDescription =
+                                                stringResource(R.string.dolby_save_preset),
+                                            modifier =
+                                                Modifier.size(SplitButtonDefaults.LeadingIconSize),
+                                        )
+                                    }
                                 }
                             },
                             trailingButton = {
-                                SplitButtonDefaults.TonalTrailingButton(
-                                    checked = showActions,
-                                    onCheckedChange = { showActions = it },
-                                    colors =
-                                        ButtonDefaults.filledTonalButtonColors(
-                                            containerColor =
-                                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                        ),
+                                DolbyTooltip(
+                                    text = stringResource(R.string.dolby_more_options)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.MoreVert,
-                                        contentDescription =
-                                            stringResource(R.string.dolby_more_options),
-                                        modifier =
-                                            Modifier.size(SplitButtonDefaults.TrailingIconSize),
-                                    )
+                                    SplitButtonDefaults.TonalTrailingButton(
+                                        checked = showActions,
+                                        onCheckedChange = { showActions = it },
+                                        colors =
+                                            ButtonDefaults.filledTonalButtonColors(
+                                                containerColor =
+                                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.MoreVert,
+                                            contentDescription =
+                                                stringResource(R.string.dolby_more_options),
+                                            modifier =
+                                                Modifier.size(SplitButtonDefaults.TrailingIconSize),
+                                        )
+                                    }
                                 }
                             },
                         )
