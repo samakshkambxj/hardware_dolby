@@ -5,7 +5,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
 
 package co.aospa.dolby.geq.ui
 
@@ -20,6 +23,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -73,6 +77,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -82,6 +87,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
@@ -89,10 +95,13 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -151,6 +160,7 @@ fun ModernEqualizerScreen(
     var showSaveDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showManagePresets by remember { mutableStateOf(false) }
     var viewMode by remember { mutableStateOf(EqualizerViewMode.CURVE) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -242,6 +252,16 @@ fun ModernEqualizerScreen(
                                     showResetDialog = true
                                 },
                             )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(R.string.dolby_geq_manage_presets))
+                                },
+                                leadingIcon = { Icon(Icons.Rounded.LibraryMusic, null) },
+                                onClick = {
+                                    showActions = false
+                                    showManagePresets = true
+                                },
+                            )
                             if (preset.isUserDefined) {
                                 DropdownMenuItem(
                                     text = {
@@ -328,6 +348,147 @@ fun ModernEqualizerScreen(
             },
             onDismiss = { showResetDialog = false },
         )
+    }
+
+    if (showManagePresets) {
+        ManagePresetsSheet(
+            presets = presets.filter { it.isUserDefined },
+            currentPreset = preset,
+            onDelete = { presetToDelete ->
+                viewModel.deletePreset(presetToDelete)
+                scope.launch { snackbarHostState.showSnackbar(deletedMessage) }
+            },
+            onDismiss = { showManagePresets = false },
+        )
+    }
+}
+
+@Composable
+private fun ManagePresetsSheet(
+    presets: List<Preset>,
+    currentPreset: Preset,
+    onDelete: (Preset) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val colors = MaterialTheme.colorScheme
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surfaceContainerLow,
+    ) {
+        Column(
+            modifier =
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.dolby_geq_manage_presets),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+            )
+            Text(
+                text = stringResource(R.string.dolby_geq_swipe_to_delete),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            if (presets.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.dolby_geq_no_custom_presets),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+            } else {
+                presets.forEach { item ->
+                    key(item.name) {
+                        val dismissState = rememberSwipeToDismissBoxState()
+                        var handled by remember { mutableStateOf(false) }
+                        SwipeToDismissBox(
+                            state = dismissState,
+                            enableDismissFromStartToEnd = false,
+                            modifier = Modifier.clip(RoundedCornerShape(20.dp)),
+                            backgroundContent = {
+                                Box(
+                                    modifier =
+                                        Modifier.fillMaxSize()
+                                            .background(colors.errorContainer)
+                                            .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = null,
+                                        tint = colors.onErrorContainer,
+                                    )
+                                }
+                            },
+                            onDismiss = {
+                                if (!handled) {
+                                    handled = true
+                                    onDelete(item)
+                                }
+                            },
+                        ) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                color = colors.surfaceContainerHigh,
+                            ) {
+                                Row(
+                                    modifier =
+                                        Modifier.fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = colors.primaryContainer,
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Person,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                                tint = colors.onPrimaryContainer,
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = item.name,
+                                        style =
+                                            if (item.name == currentPreset.name) {
+                                                MaterialTheme.typography.titleSmallEmphasized
+                                            } else {
+                                                MaterialTheme.typography.titleSmall
+                                            },
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (item.name == currentPreset.name) {
+                                        Text(
+                                            text = stringResource(R.string.dolby_geq_preset),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.primary,
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription =
+                                            stringResource(R.string.dolby_geq_delete_preset),
+                                        tint = colors.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
