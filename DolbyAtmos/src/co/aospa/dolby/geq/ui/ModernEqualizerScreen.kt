@@ -69,15 +69,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -157,34 +157,48 @@ fun ModernEqualizerScreen(
                 showTitle = showTitle,
                 scrolled = false,
                 actions = {
-                    FilledTonalIconButton(
-                        onClick = { showSaveDialog = true },
-                        colors =
-                            IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Save,
-                            contentDescription = stringResource(R.string.dolby_save_preset),
-                        )
-                    }
                     Box(modifier = Modifier.padding(end = 8.dp)) {
-                        FilledTonalIconButton(
-                            onClick = { showActions = true },
-                            colors =
-                                IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor =
-                                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    contentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.dolby_more_options),
-                            )
-                        }
+                        SplitButtonLayout(
+                            leadingButton = {
+                                SplitButtonDefaults.TonalLeadingButton(
+                                    onClick = { showSaveDialog = true },
+                                    colors =
+                                        ButtonDefaults.filledTonalButtonColors(
+                                            containerColor =
+                                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Save,
+                                        contentDescription =
+                                            stringResource(R.string.dolby_save_preset),
+                                        modifier =
+                                            Modifier.size(SplitButtonDefaults.LeadingIconSize),
+                                    )
+                                }
+                            },
+                            trailingButton = {
+                                SplitButtonDefaults.TonalTrailingButton(
+                                    checked = showActions,
+                                    onCheckedChange = { showActions = it },
+                                    colors =
+                                        ButtonDefaults.filledTonalButtonColors(
+                                            containerColor =
+                                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.MoreVert,
+                                        contentDescription =
+                                            stringResource(R.string.dolby_more_options),
+                                        modifier =
+                                            Modifier.size(SplitButtonDefaults.TrailingIconSize),
+                                    )
+                                }
+                            },
+                        )
                         DropdownMenu(
                             expanded = showActions,
                             onDismissRequest = { showActions = false },
