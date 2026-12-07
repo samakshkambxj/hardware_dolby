@@ -12,7 +12,6 @@ package co.aospa.dolby.geq.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,10 +22,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -65,6 +64,7 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -81,6 +81,10 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -467,103 +471,85 @@ private fun EqualizerViewModeSwitcher(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
+    val colors = MaterialTheme.colorScheme
 
-    Surface(
+    Row(
         modifier = modifier.fillMaxWidth(),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(5.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            ViewModePill(
-                title = stringResource(R.string.dolby_eq_view_curve),
-                icon = Icons.Rounded.ShowChart,
-                isSelected = viewMode == EqualizerViewMode.CURVE,
-                onClick = {
-                    if (viewMode != EqualizerViewMode.CURVE) {
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                        }
-                        onViewModeChange(EqualizerViewMode.CURVE)
+        ViewModeToggle(
+            title = stringResource(R.string.dolby_eq_view_curve),
+            icon = Icons.Rounded.ShowChart,
+            checked = viewMode == EqualizerViewMode.CURVE,
+            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+            colors = colors,
+            onCheckedChange = {
+                if (viewMode != EqualizerViewMode.CURVE) {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
                     }
-                },
-                modifier = Modifier.weight(1f),
-            )
-            ViewModePill(
-                title = stringResource(R.string.dolby_eq_view_sliders),
-                icon = Icons.Rounded.Tune,
-                isSelected = viewMode == EqualizerViewMode.SLIDERS,
-                onClick = {
-                    if (viewMode != EqualizerViewMode.SLIDERS) {
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                        }
-                        onViewModeChange(EqualizerViewMode.SLIDERS)
+                    onViewModeChange(EqualizerViewMode.CURVE)
+                }
+            },
+            modifier = Modifier.weight(1f),
+        )
+        ViewModeToggle(
+            title = stringResource(R.string.dolby_eq_view_sliders),
+            icon = Icons.Rounded.Tune,
+            checked = viewMode == EqualizerViewMode.SLIDERS,
+            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+            colors = colors,
+            onCheckedChange = {
+                if (viewMode != EqualizerViewMode.SLIDERS) {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
                     }
-                },
-                modifier = Modifier.weight(1f),
-            )
-        }
+                    onViewModeChange(EqualizerViewMode.SLIDERS)
+                }
+            },
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
-private fun ViewModePill(
+private fun ViewModeToggle(
     title: String,
     icon: ImageVector,
-    isSelected: Boolean,
-    onClick: () -> Unit,
+    checked: Boolean,
+    shapes: ToggleButtonShapes,
+    colors: androidx.compose.material3.ColorScheme,
+    onCheckedChange: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val backgroundColor by
-        animateColorAsState(
-            targetValue =
-                if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "view_pill_bg",
-        )
-    val foregroundColor by
-        animateColorAsState(
-            targetValue =
-                if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "view_pill_fg",
-        )
-
-    Surface(
-        modifier =
-            modifier.height(48.dp).expressivePress(interactionSource, scaleDown = 0.96f).selectable(
-                selected = isSelected,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            ),
-        shape = CircleShape,
-        color = backgroundColor,
-        contentColor = foregroundColor,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = title,
-                style =
-                    if (isSelected) MaterialTheme.typography.titleSmallEmphasized
-                    else MaterialTheme.typography.titleSmall,
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { if (it) onCheckedChange() },
+        modifier = modifier,
+        buttonSize = ToggleButtonSize.Medium,
+        icon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
             )
-        }
+        },
+        shapes = shapes,
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = colors.surfaceContainerLow,
+                contentColor = colors.onSurfaceVariant,
+                checkedContainerColor = colors.primary,
+                checkedContentColor = colors.onPrimary,
+            ),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -1099,6 +1085,7 @@ private fun BandModeSelector(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
+    val colors = MaterialTheme.colorScheme
     val modes = BandMode.values()
 
     ModernSettingsCard(
@@ -1108,16 +1095,21 @@ private fun BandModeSelector(
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
             modes.forEachIndexed { index, mode ->
-                BandModeTile(
+                BandModeToggle(
                     mode = mode,
-                    isSelected = currentMode == mode,
-                    isStart = index == 0,
-                    isEnd = index == modes.lastIndex,
-                    onClick = {
+                    checked = currentMode == mode,
+                    shapes =
+                        when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                    colors = colors,
+                    onCheckedChange = {
                         if (currentMode != mode) {
                             scope.launch {
                                 haptic.performHaptic(
@@ -1135,107 +1127,42 @@ private fun BandModeSelector(
 }
 
 @Composable
-private fun BandModeTile(
+private fun BandModeToggle(
     mode: BandMode,
-    isSelected: Boolean,
-    isStart: Boolean,
-    isEnd: Boolean,
-    onClick: () -> Unit,
+    checked: Boolean,
+    shapes: ToggleButtonShapes,
+    colors: androidx.compose.material3.ColorScheme,
+    onCheckedChange: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val innerCorner by
-        animateDpAsState(
-            targetValue =
-                when {
-                    pressed -> 10.dp
-                    isSelected -> 24.dp
-                    else -> 10.dp
-                },
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            label = "band_mode_corner",
-        )
-    val startCorner = if (isStart || isSelected) 24.dp else innerCorner
-    val endCorner = if (isEnd || isSelected) 24.dp else innerCorner
-    val backgroundColor by
-        animateColorAsState(
-            targetValue =
-                if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "band_mode_bg",
-        )
-    val foregroundColor by
-        animateColorAsState(
-            targetValue =
-                if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "band_mode_fg",
-        )
-
-    Surface(
-        modifier =
-            modifier
-                .height(78.dp)
-                .expressivePress(interactionSource, scaleDown = 0.95f)
-                .selectable(
-                    selected = isSelected,
-                    interactionSource = interactionSource,
-                    indication = null,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                ),
-        color = backgroundColor,
-        contentColor = foregroundColor,
-        shape =
-            RoundedCornerShape(
-                topStart = startCorner,
-                bottomStart = startCorner,
-                topEnd = endCorner,
-                bottomEnd = endCorner,
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { if (it) onCheckedChange() },
+        modifier = modifier.height(78.dp),
+        buttonSize = ToggleButtonSize.Medium,
+        shapes = shapes,
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = colors.surfaceContainerHigh,
+                contentColor = colors.onSurface,
+                checkedContainerColor = colors.primaryContainer,
+                checkedContentColor = colors.onPrimaryContainer,
             ),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Surface(
-                modifier = Modifier.size(32.dp),
-                shape = CircleShape,
-                color =
-                    if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
-                    },
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = mode.value,
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                        color =
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = mode.value,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = mode.displayName,
                 style =
-                    if (isSelected) {
+                    if (checked) {
                         MaterialTheme.typography.labelSmallEmphasized
                     } else {
                         MaterialTheme.typography.labelSmall
