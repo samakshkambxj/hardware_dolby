@@ -7,6 +7,7 @@
 
 package co.aospa.dolby.geq.ui
 
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.animation.core.animateFloatAsState
@@ -80,14 +81,38 @@ class HapticFeedback(private val view: View) {
     fun performHaptic(intensity: HapticFeedbackHelper.HapticIntensity) {
         val constant =
             when (intensity) {
+                // The segment constants are the expressive tick/scrub feedback and only exist
+                // from Android 14; fall back to the clock tick on older releases.
                 HapticFeedbackHelper.HapticIntensity.TEXTURE_TICK ->
-                    HapticFeedbackConstants.CLOCK_TICK
-                HapticFeedbackHelper.HapticIntensity.TICK -> HapticFeedbackConstants.CLOCK_TICK
-                HapticFeedbackHelper.HapticIntensity.CLICK -> HapticFeedbackConstants.CONTEXT_CLICK
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
+                    } else {
+                        HapticFeedbackConstants.CLOCK_TICK
+                    }
+                HapticFeedbackHelper.HapticIntensity.TICK ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        HapticFeedbackConstants.SEGMENT_TICK
+                    } else {
+                        HapticFeedbackConstants.CLOCK_TICK
+                    }
+                HapticFeedbackHelper.HapticIntensity.CLICK ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        HapticFeedbackConstants.CONFIRM
+                    } else {
+                        HapticFeedbackConstants.CONTEXT_CLICK
+                    }
                 HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK ->
-                    HapticFeedbackConstants.CONTEXT_CLICK
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        HapticFeedbackConstants.CONFIRM
+                    } else {
+                        HapticFeedbackConstants.CONTEXT_CLICK
+                    }
                 HapticFeedbackHelper.HapticIntensity.HEAVY_CLICK ->
-                    HapticFeedbackConstants.LONG_PRESS
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        HapticFeedbackConstants.REJECT
+                    } else {
+                        HapticFeedbackConstants.LONG_PRESS
+                    }
             }
         view.performHapticFeedback(constant)
     }
