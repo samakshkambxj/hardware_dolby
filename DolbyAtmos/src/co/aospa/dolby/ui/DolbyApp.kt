@@ -189,6 +189,7 @@ fun DolbyApp(
                         EqualizerTab(
                             viewModel = equalizerViewModel,
                             profileName = state.profileName,
+                            enabled = state.enabled,
                             scrollState = equalizerScroll,
                         )
                     DolbyTab.Advanced ->

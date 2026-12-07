@@ -111,6 +111,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,6 +145,7 @@ enum class EqualizerViewMode {
 @Composable
 fun ModernEqualizerScreen(
     viewModel: EqualizerViewModel,
+    enabled: Boolean = true,
     scrollState: ScrollState = rememberScrollState(),
     bottomPadding: Dp = 0.dp,
     modifier: Modifier = Modifier,
@@ -195,6 +197,7 @@ fun ModernEqualizerScreen(
                                     text = stringResource(R.string.dolby_save_preset)
                                 ) {
                                     SplitButtonDefaults.TonalLeadingButton(
+                                        enabled = enabled,
                                         onClick = { showSaveDialog = true },
                                         colors =
                                             ButtonDefaults.filledTonalButtonColors(
@@ -218,6 +221,7 @@ fun ModernEqualizerScreen(
                                     text = stringResource(R.string.dolby_more_options)
                                 ) {
                                     SplitButtonDefaults.TonalTrailingButton(
+                                        enabled = enabled,
                                         checked = showActions,
                                         onCheckedChange = { showActions = it },
                                         colors =
@@ -499,6 +503,7 @@ private fun ModernEqualizerContent(
     preset: Preset,
     bandMode: BandMode,
     bandGains: List<BandGain>,
+    enabled: Boolean,
     scrollState: ScrollState,
     viewMode: EqualizerViewMode,
     onViewModeChange: (EqualizerViewMode) -> Unit,
@@ -510,7 +515,7 @@ private fun ModernEqualizerContent(
 ) {
     val isFlatPreset = preset.name == stringResource(R.string.dolby_preset_default)
     val isBandModeCompatible = preset.bandMode == bandMode
-    val canEdit = isBandModeCompatible || isFlatPreset
+    val canEdit = enabled && (isBandModeCompatible || isFlatPreset)
     val isActive = canEdit && !isFlatPreset
 
     Column(
@@ -520,7 +525,7 @@ private fun ModernEqualizerContent(
                 top = 8.dp,
                 end = 20.dp,
                 bottom = 16.dp + bottomPadding,
-            ),
+            ).alpha(if (enabled) 1f else 0.38f),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         DolbyPageHeading(
@@ -538,6 +543,7 @@ private fun ModernEqualizerContent(
                 presets = presets,
                 currentPreset = preset,
                 customPresetCount = presets.count { it.isUserDefined },
+                enabled = enabled,
                 onPresetSelected = onPresetSelected,
             )
         }
@@ -554,6 +560,7 @@ private fun ModernEqualizerContent(
             BandModeMismatchCard(
                 presetMode = preset.bandMode,
                 currentMode = bandMode,
+                enabled = enabled,
                 onSwitch = { onBandModeChange(preset.bandMode) },
             )
         }
@@ -561,6 +568,7 @@ private fun ModernEqualizerContent(
         EqualizerViewModeSwitcher(
             viewMode = viewMode,
             onViewModeChange = onViewModeChange,
+            enabled = enabled,
         )
 
         val viewTransitionSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -589,7 +597,7 @@ private fun ModernEqualizerContent(
             }
         }
 
-        BandModeSelector(currentMode = bandMode, onModeChange = onBandModeChange)
+        BandModeSelector(currentMode = bandMode, onModeChange = onBandModeChange, enabled = enabled)
 
         BandTunerCard(
             bandGains = bandGains,
@@ -605,6 +613,7 @@ private fun BandModeMismatchCard(
     presetMode: BandMode,
     currentMode: BandMode,
     onSwitch: () -> Unit,
+    enabled: Boolean = true,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -657,6 +666,7 @@ private fun BandModeMismatchCard(
             }
             Button(
                 onClick = onSwitch,
+                enabled = enabled,
                 shape = CircleShape,
                 colors =
                     ButtonDefaults.buttonColors(
@@ -684,6 +694,7 @@ private fun BandModeMismatchCard(
 private fun EqualizerViewModeSwitcher(
     viewMode: EqualizerViewMode,
     onViewModeChange: (EqualizerViewMode) -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val haptic = rememberHapticFeedback()
@@ -698,6 +709,7 @@ private fun EqualizerViewModeSwitcher(
             title = stringResource(R.string.dolby_eq_view_curve),
             icon = Icons.Rounded.ShowChart,
             checked = viewMode == EqualizerViewMode.CURVE,
+            enabled = enabled,
             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
             colors = colors,
             onCheckedChange = {
@@ -714,6 +726,7 @@ private fun EqualizerViewModeSwitcher(
             title = stringResource(R.string.dolby_eq_view_sliders),
             icon = Icons.Rounded.Tune,
             checked = viewMode == EqualizerViewMode.SLIDERS,
+            enabled = enabled,
             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
             colors = colors,
             onCheckedChange = {
@@ -738,9 +751,11 @@ private fun ViewModeToggle(
     colors: androidx.compose.material3.ColorScheme,
     onCheckedChange: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     ToggleButton(
         checked = checked,
+        enabled = enabled,
         onCheckedChange = { if (it) onCheckedChange() },
         modifier = modifier,
         shapes = shapes,
@@ -1297,6 +1312,7 @@ private fun BandModeSelector(
     currentMode: BandMode,
     onModeChange: (BandMode) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
@@ -1317,6 +1333,7 @@ private fun BandModeSelector(
                 BandModeToggle(
                     mode = mode,
                     checked = currentMode == mode,
+                    enabled = enabled,
                     shapes =
                         when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -1349,9 +1366,11 @@ private fun BandModeToggle(
     colors: androidx.compose.material3.ColorScheme,
     onCheckedChange: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     ToggleButton(
         checked = checked,
+        enabled = enabled,
         onCheckedChange = { if (it) onCheckedChange() },
         modifier = modifier.height(78.dp),
         shapes = shapes,
@@ -1395,6 +1414,7 @@ private fun ModernPresetSelector(
     customPresetCount: Int,
     onPresetSelected: (Preset) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val haptic = rememberHapticFeedback()
@@ -1408,6 +1428,7 @@ private fun ModernPresetSelector(
             Surface(
                 modifier =
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(
+                        enabled = enabled,
                         role = Role.Button
                     ) {
                         scope.launch {

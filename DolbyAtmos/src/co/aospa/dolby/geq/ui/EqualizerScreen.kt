@@ -23,11 +23,13 @@ import androidx.compose.ui.unit.dp
 fun EqualizerTab(
     viewModel: EqualizerViewModel,
     profileName: String,
+    enabled: Boolean = true,
     scrollState: ScrollState = rememberScrollState(),
     modifier: Modifier = Modifier,
 ) {
     ModernEqualizerScreen(
         viewModel = viewModel,
+        enabled = enabled,
         scrollState = scrollState,
         bottomPadding = 104.dp,
         modifier = modifier,
