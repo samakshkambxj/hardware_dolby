@@ -77,7 +77,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -116,6 +115,7 @@ import co.aospa.dolby.R
 import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
+import co.aospa.dolby.ui.ExpressiveSlider
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -911,7 +911,7 @@ private fun BandTunerCard(
                     }
                 }
 
-                Slider(
+                ExpressiveSlider(
                     value = sliderValue,
                     onValueChange = { newValue ->
                         val step = newValue.roundToInt()
@@ -1511,7 +1511,7 @@ private fun ModernEqualizerBand(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
-        Slider(
+        ExpressiveSlider(
             value = sliderValue,
             onValueChange = { newValue ->
                 if (enabled) {
