@@ -125,13 +125,10 @@ fun DolbyApp(
     LaunchedEffect(state.profile) { equalizerViewModel.reload() }
 
     // Equalizer edits go straight to the controller, so refresh the Home summary when coming back.
-    // The Tuning Lab is probed only when the Advanced tab is actually visible, and again when the
-    // active profile changes.
     LaunchedEffect(pagerState.currentPage, state.profile) {
         when (tabs[pagerState.currentPage]) {
             DolbyTab.Home -> dolbyViewModel.refresh()
-            DolbyTab.Advanced -> dolbyViewModel.refreshLabParams()
-            DolbyTab.Equalizer -> Unit
+            DolbyTab.Advanced, DolbyTab.Equalizer -> Unit
         }
     }
 
@@ -209,13 +206,13 @@ fun DolbyApp(
             if (useRail) {
                 FloatingNavRail(
                     selected = tab,
-                    onSelect = { tab = it },
+                    onSelect = { selectTab(it) },
                     modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
                 )
             } else {
                 FloatingNavBar(
                     selected = tab,
-                    onSelect = { tab = it },
+                    onSelect = { selectTab(it) },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }

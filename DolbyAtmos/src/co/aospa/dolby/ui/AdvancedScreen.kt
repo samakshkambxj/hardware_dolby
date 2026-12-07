@@ -279,7 +279,6 @@ fun AdvancedScreen(
                 }
             }
         }
-    }
 
     if (showReset) {
         ResetDialog(

@@ -298,6 +298,7 @@ fun ModernEqualizerScreen(
             preset = preset,
             bandMode = bandMode,
             bandGains = bandGains,
+            enabled = enabled,
             scrollState = scrollState,
             viewMode = viewMode,
             onViewModeChange = { viewMode = it },
@@ -1396,7 +1397,6 @@ private fun BandModeToggle(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PresetHeroCard(
     presets: List<Preset>,
@@ -1488,7 +1488,7 @@ private fun PresetHeroCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.Equalizer,
+                                imageVector = Icons.Rounded.GraphicEq,
                                 contentDescription = null,
                                 modifier = Modifier.size(22.dp),
                                 tint = accentColor,
