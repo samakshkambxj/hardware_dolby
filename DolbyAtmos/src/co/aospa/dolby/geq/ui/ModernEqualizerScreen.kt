@@ -66,6 +66,8 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -536,6 +538,7 @@ private fun ModernEqualizerContent(
             ModernPresetSelector(
                 presets = presets,
                 currentPreset = preset,
+                customPresetCount = presets.count { it.isUserDefined },
                 onPresetSelected = onPresetSelected,
             )
         }
@@ -1393,6 +1396,7 @@ private fun BandModeToggle(
 private fun ModernPresetSelector(
     presets: List<Preset>,
     currentPreset: Preset,
+    customPresetCount: Int,
     onPresetSelected: (Preset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1452,11 +1456,24 @@ private fun ModernPresetSelector(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    BadgedBox(
+                        badge = {
+                            if (customPresetCount > 0) {
+                                Badge {
+                                    Text(
+                                        text = customPresetCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
