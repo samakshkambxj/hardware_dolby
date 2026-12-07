@@ -88,10 +88,10 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.ToggleButtonSize
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,6 +106,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -146,8 +147,6 @@ fun ModernEqualizerScreen(
     val bandMode by viewModel.bandMode.collectAsState()
     val bandGains = remember(preset.bandGains, bandMode) { bandMode.project(preset.bandGains) }
 
-    val showTitle by remember { derivedStateOf { scrollState.value > 72 } }
-    val isScrolled by remember { derivedStateOf { scrollState.value > 8 } }
     var showActions by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -158,9 +157,11 @@ fun ModernEqualizerScreen(
     val savedMessage = stringResource(R.string.dolby_preset_saved)
     val deletedMessage = stringResource(R.string.dolby_preset_deleted)
     val gainsResetMessage = stringResource(R.string.dolby_gains_reset)
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier =
+            modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -170,8 +171,8 @@ fun ModernEqualizerScreen(
         topBar = {
             DolbyTopAppBar(
                 title = stringResource(R.string.dolby_preset),
-                showTitle = showTitle,
-                scrolled = false,
+                subtitle = preset.name,
+                scrollBehavior = scrollBehavior,
                 actions = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AnimatedVisibility(visible = reloading) {

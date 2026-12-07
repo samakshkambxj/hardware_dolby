@@ -9,13 +9,7 @@ package co.aospa.dolby.geq.ui
 
 import android.view.HapticFeedbackConstants
 import android.view.View
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -42,11 +36,12 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -183,51 +178,40 @@ fun DolbyPageHeading(
 @Composable
 fun DolbyTopAppBar(
     title: String,
-    showTitle: Boolean,
-    scrolled: Boolean = showTitle,
+    subtitle: String? = null,
+    scrollBehavior: TopAppBarScrollBehavior,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val containerColor by
-        animateColorAsState(
-            targetValue =
-                if (scrolled) {
-                    MaterialTheme.colorScheme.surfaceContainer
-                } else {
-                    MaterialTheme.colorScheme.background
-                },
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "topbar_container",
-        )
-
-    TopAppBar(
+    MediumFlexibleTopAppBar(
         title = {
-            AnimatedVisibility(
-                visible = showTitle,
-                enter =
-                    fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        slideInVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it / 3 },
-                exit =
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) {
-                            -it / 3
-                        },
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
         },
+        subtitle =
+            subtitle?.let {
+                {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
         navigationIcon = navigationIcon,
         actions = actions,
+        scrollBehavior = scrollBehavior,
         colors =
             TopAppBarDefaults.topAppBarColors(
-                containerColor = containerColor,
+                containerColor = MaterialTheme.colorScheme.background,
                 scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 actionIconContentColor = MaterialTheme.colorScheme.onSurface,
