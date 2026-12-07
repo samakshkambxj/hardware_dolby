@@ -789,6 +789,7 @@ internal fun RowIcon(@DrawableRes icon: Int) {
 @Composable
 internal fun ValuePill(text: String) {
     val colors = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     Surface(
         shape = CircleShape,
         color = colors.surface,
@@ -798,8 +799,8 @@ internal fun ValuePill(text: String) {
         AnimatedContent(
             targetState = text,
             transitionSpec = {
-                val spatial = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
-                val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                val spatial = motionScheme.fastSpatialSpec<IntOffset>()
+                val effects = motionScheme.fastEffectsSpec<Float>()
                 (slideInVertically(spatial) { height -> height / 2 } + fadeIn(effects))
                     .togetherWith(
                         slideOutVertically(spatial) { height -> -height / 2 } + fadeOut(effects)

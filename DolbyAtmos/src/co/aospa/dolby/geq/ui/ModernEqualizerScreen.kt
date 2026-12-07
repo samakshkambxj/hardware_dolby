@@ -95,7 +95,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -744,17 +743,9 @@ private fun ViewModeToggle(
         checked = checked,
         onCheckedChange = { if (it) onCheckedChange() },
         modifier = modifier,
-        buttonSize = ToggleButtonSize.Medium,
-        icon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        },
         shapes = shapes,
         colors =
-            ToggleButtonDefaults.colors(
+            ToggleButtonDefaults.toggleButtonColors(
                 containerColor = colors.surfaceContainerLow,
                 contentColor = colors.onSurfaceVariant,
                 checkedContainerColor = colors.primary,
@@ -762,6 +753,12 @@ private fun ViewModeToggle(
             ),
         contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.labelLargeEmphasized,
@@ -1357,10 +1354,9 @@ private fun BandModeToggle(
         checked = checked,
         onCheckedChange = { if (it) onCheckedChange() },
         modifier = modifier.height(78.dp),
-        buttonSize = ToggleButtonSize.Medium,
         shapes = shapes,
         colors =
-            ToggleButtonDefaults.colors(
+            ToggleButtonDefaults.toggleButtonColors(
                 containerColor = colors.surfaceContainerHigh,
                 contentColor = colors.onSurface,
                 checkedContainerColor = colors.primaryContainer,

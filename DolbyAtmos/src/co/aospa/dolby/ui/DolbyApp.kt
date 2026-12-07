@@ -141,13 +141,14 @@ fun DolbyApp(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(Modifier.fillMaxSize()) {
+            val motionScheme = MaterialTheme.motionScheme
             AnimatedContent(
                 targetState = tab,
                 modifier = Modifier.fillMaxSize(),
                 transitionSpec = {
                     val forward = targetState.ordinal > initialState.ordinal
-                    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-                    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                    val spatial = motionScheme.defaultSpatialSpec<IntOffset>()
+                    val effects = motionScheme.defaultEffectsSpec<Float>()
                     (fadeIn(effects) +
                             slideInHorizontally(spatial) { width ->
                                 if (forward) width / 10 else -width / 10
