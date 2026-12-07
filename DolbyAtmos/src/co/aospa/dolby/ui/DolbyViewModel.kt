@@ -81,6 +81,7 @@ data class DolbyUiState(
     val volumeLeveler: Boolean = false,
     val volumeLevelerAmount: Int = 0,
     val labParams: Map<Int, Int> = emptyMap(),
+    val labLoading: Boolean = false,
     val isOnSpeaker: Boolean = true,
     val deviceName: String = "",
     val stereoSupported: Boolean = true,
@@ -385,9 +386,10 @@ class DolbyViewModel(application: Application) : ViewModel() {
         val state = _uiState.value
         val profile = state.profile
         if (!state.dsOn || profile == -1) {
-            _uiState.value = state.copy(labParams = emptyMap())
+            _uiState.value = state.copy(labParams = emptyMap(), labLoading = false)
             return
         }
+        _uiState.value = state.copy(labLoading = true)
         viewModelScope.launch {
             val params =
                 withContext(Dispatchers.IO) {
@@ -396,7 +398,8 @@ class DolbyViewModel(application: Application) : ViewModel() {
                 }
             // The profile may have changed while the probe was running; drop the stale result.
             if (_uiState.value.profile == profile) {
-                _uiState.value = _uiState.value.copy(labParams = params)
+                _uiState.value =
+                    _uiState.value.copy(labParams = params, labLoading = false)
             }
         }
     }
@@ -432,7 +435,7 @@ class DolbyViewModel(application: Application) : ViewModel() {
         // The profile file was deleted; re-acquire a fresh SharedPreferences instance.
         store.profile = runCatching { controller.profile }.getOrDefault(store.profile)
         refresh()
-        _uiState.value = _uiState.value.copy(labParams = emptyMap())
+        _uiState.value = _uiState.value.copy(labParams = emptyMap(), labLoading = false)
     }
 
     /**

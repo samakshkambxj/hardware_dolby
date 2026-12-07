@@ -70,6 +70,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -138,6 +139,7 @@ fun ModernEqualizerScreen(
 ) {
     val presets by viewModel.presets.collectAsState()
     val preset by viewModel.preset.collectAsState()
+    val reloading by viewModel.reloading.collectAsState()
     val bandMode by viewModel.bandMode.collectAsState()
     val bandGains = remember(preset.bandGains, bandMode) { bandMode.project(preset.bandGains) }
 
@@ -157,7 +159,13 @@ fun ModernEqualizerScreen(
                 showTitle = showTitle,
                 scrolled = false,
                 actions = {
-                    Box(modifier = Modifier.padding(end = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AnimatedVisibility(visible = reloading) {
+                            LoadingIndicator(
+                                modifier = Modifier.padding(end = 8.dp).size(24.dp),
+                            )
+                        }
+                        Box(modifier = Modifier.padding(end = 8.dp)) {
                         SplitButtonLayout(
                             leadingButton = {
                                 SplitButtonDefaults.TonalLeadingButton(
@@ -232,6 +240,7 @@ fun ModernEqualizerScreen(
                                     },
                                 )
                             }
+                        }
                         }
                     }
                 },

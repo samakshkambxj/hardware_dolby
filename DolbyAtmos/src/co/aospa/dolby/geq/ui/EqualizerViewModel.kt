@@ -37,6 +37,9 @@ class EqualizerViewModel(private val repository: EqualizerRepository) : ViewMode
         MutableStateFlow(repository.defaultPreset.copy(bandMode = _bandMode.value))
     val preset = _preset.asStateFlow()
 
+    private val _reloading = MutableStateFlow(false)
+    val reloading = _reloading.asStateFlow()
+
     private var presetRestored = false
 
     init {
@@ -92,11 +95,16 @@ class EqualizerViewModel(private val repository: EqualizerRepository) : ViewMode
         repository.updateProfile()
         if (!presetRestored) return
         viewModelScope.launch {
-            val bandGains = repository.getBandGains()
-            _preset.value =
-                (_presets.value.find { bandGains == it.bandGains }
-                        ?: Preset(name = "Custom", bandGains = bandGains))
-                    .copy(bandMode = _bandMode.value)
+            _reloading.value = true
+            try {
+                val bandGains = repository.getBandGains()
+                _preset.value =
+                    (_presets.value.find { bandGains == it.bandGains }
+                            ?: Preset(name = "Custom", bandGains = bandGains))
+                        .copy(bandMode = _bandMode.value)
+            } finally {
+                _reloading.value = false
+            }
         }
     }
 

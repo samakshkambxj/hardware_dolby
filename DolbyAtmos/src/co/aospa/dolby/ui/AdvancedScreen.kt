@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package co.aospa.dolby.ui
 
 import android.view.HapticFeedbackConstants
@@ -39,6 +41,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -281,6 +284,7 @@ fun AdvancedScreen(
                     )
                     TuningLabCard(
                         labParams = state.labParams,
+                        labLoading = state.labLoading,
                         enabled = state.enabled,
                         onParamChange = onLabParam,
                         onReset = onResetLab,
@@ -428,6 +432,7 @@ private fun AdvancedSliderRow(
 @Composable
 private fun TuningLabCard(
     labParams: Map<Int, Int>,
+    labLoading: Boolean,
     enabled: Boolean,
     onParamChange: (Int, Int) -> Unit,
     onReset: () -> Unit,
@@ -480,7 +485,14 @@ private fun TuningLabCard(
             exit = fadeOut() + shrinkVertically(),
         ) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                if (labParams.isEmpty()) {
+                if (labLoading && labParams.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LoadingIndicator(modifier = Modifier.size(40.dp))
+                    }
+                } else if (labParams.isEmpty()) {
                     Text(
                         text = stringResource(id = R.string.dolby_tuning_lab_empty),
                         fontSize = 12.5.sp,
