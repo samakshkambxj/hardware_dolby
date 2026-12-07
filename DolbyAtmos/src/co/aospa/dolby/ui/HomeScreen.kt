@@ -16,11 +16,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,10 +73,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -378,51 +385,85 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
             }
         }
 
-        Row(
+        val selectedIndex = IEQ_OPTIONS.indexOfFirst { it.value == state.ieq }.coerceAtLeast(0)
+        val animatedIndex by
+            animateFloatAsState(
+                targetValue = selectedIndex.toFloat(),
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                label = "ieq_selection",
+            )
+
+        Box(
             modifier =
                 Modifier.fillMaxWidth()
                     .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
                     .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            IEQ_OPTIONS.forEach { option ->
-                val selected = state.ieq == option.value
-                Surface(
-                    modifier =
-                        Modifier.weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .selectable(
-                                selected = selected,
-                                enabled = state.enabled,
-                                role = Role.RadioButton,
-                                onClick = { onIeq(option.value) },
-                            ),
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (selected) colors.primaryContainer else colors.surface,
-                    contentColor =
-                        if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    border =
-                        if (selected) {
-                            BorderStroke(1.dp, colors.primary.copy(alpha = 0.34f))
-                        } else null,
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+            Row(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .drawBehind {
+                            val gap = 7.dp.toPx()
+                            val cellWidth =
+                                (size.width - gap * (IEQ_OPTIONS.size - 1)) / IEQ_OPTIONS.size
+                            drawRoundRect(
+                                color = colors.primaryContainer,
+                                topLeft = Offset((cellWidth + gap) * animatedIndex, 0f),
+                                size = Size(cellWidth, size.height),
+                                cornerRadius = CornerRadius(16.dp.toPx()),
+                            )
+                        },
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                IEQ_OPTIONS.forEach { option ->
+                    val selected = state.ieq == option.value
+                    val iconScale by
+                        animateFloatAsState(
+                            targetValue = if (selected) 1.08f else 1f,
+                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                            label = "ieq_icon_scale",
+                        )
+                    Surface(
+                        modifier =
+                            Modifier.weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .selectable(
+                                    selected = selected,
+                                    enabled = state.enabled,
+                                    role = Role.RadioButton,
+                                    onClick = { onIeq(option.value) },
+                                ),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) Color.Transparent else colors.surface,
+                        contentColor =
+                            if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        border =
+                            if (selected) {
+                                BorderStroke(1.dp, colors.primary.copy(alpha = 0.34f))
+                            } else null,
                     ) {
-                        Icon(
-                            painter = painterResource(id = option.iconRes),
-                            contentDescription = null,
-                            tint = if (selected) colors.primary else colors.onSurfaceVariant,
-                            modifier = Modifier.size(26.dp),
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = stringResource(id = option.labelRes),
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(
+                                painter = painterResource(id = option.iconRes),
+                                contentDescription = null,
+                                tint = if (selected) colors.primary else colors.onSurfaceVariant,
+                                modifier =
+                                    Modifier.size(26.dp).graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    },
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = stringResource(id = option.labelRes),
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
