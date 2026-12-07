@@ -13,7 +13,6 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -32,9 +31,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +41,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -107,7 +105,9 @@ fun DolbyApp(
     initialTab: DolbyTab = DolbyTab.Home,
 ) {
     val state by dolbyViewModel.uiState.collectAsState()
-    var tab by rememberSaveable { mutableStateOf(initialTab) }
+    val tabs = remember { DolbyTab.entries }
+    val pagerState = rememberPagerState(initialPage = initialTab.ordinal) { tabs.size }
+    val tab = tabs[pagerState.currentPage]
     val homeScroll = rememberScrollState()
     val equalizerScroll = rememberScrollState()
     val advancedScroll = rememberScrollState()
@@ -116,6 +116,10 @@ fun DolbyApp(
     val resetMessage = stringResource(R.string.dolby_profile_reset)
     val useRail = LocalConfiguration.current.screenWidthDp >= 840
 
+    fun selectTab(target: DolbyTab) {
+        scope.launch { pagerState.animateScrollToPage(target.ordinal) }
+    }
+
     // The equalizer is backed by the active profile's preference file. Reload whenever the
     // Home tab switches profile so edits never land in the previous profile.
     LaunchedEffect(state.profile) { equalizerViewModel.reload() }
@@ -123,16 +127,18 @@ fun DolbyApp(
     // Equalizer edits go straight to the controller, so refresh the Home summary when coming back.
     // The Tuning Lab is probed only when the Advanced tab is actually visible, and again when the
     // active profile changes.
-    LaunchedEffect(tab, state.profile) {
-        when (tab) {
+    LaunchedEffect(pagerState.currentPage, state.profile) {
+        when (tabs[pagerState.currentPage]) {
             DolbyTab.Home -> dolbyViewModel.refresh()
             DolbyTab.Advanced -> dolbyViewModel.refreshLabParams()
             DolbyTab.Equalizer -> Unit
         }
     }
 
-    // Back from the equalizer returns to Home instead of leaving the app.
-    BackHandler(enabled = tab != DolbyTab.Home) { tab = DolbyTab.Home }
+    // Back from a secondary tab returns to Home instead of leaving the app.
+    BackHandler(enabled = pagerState.currentPage != DolbyTab.Home.ordinal) {
+        selectTab(DolbyTab.Home)
+    }
 
     // A root Surface is required: it provides LocalContentColor, so Text outside the individual
     // cards inherits onBackground instead of the framework default (black).
@@ -141,28 +147,13 @@ fun DolbyApp(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(Modifier.fillMaxSize()) {
-            val motionScheme = MaterialTheme.motionScheme
-            AnimatedContent(
-                targetState = tab,
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier.fillMaxSize(),
-                transitionSpec = {
-                    val forward = targetState.ordinal > initialState.ordinal
-                    val spatial = motionScheme.defaultSpatialSpec<IntOffset>()
-                    val effects = motionScheme.defaultEffectsSpec<Float>()
-                    (fadeIn(effects) +
-                            slideInHorizontally(spatial) { width ->
-                                if (forward) width / 10 else -width / 10
-                            })
-                        .togetherWith(
-                            fadeOut(effects) +
-                                slideOutHorizontally(spatial) { width ->
-                                    if (forward) -width / 10 else width / 10
-                                }
-                        )
-                },
-                label = "dolby_tab",
-            ) { current ->
-                when (current) {
+                beyondViewportPageCount = 1,
+                key = { tabs[it].name },
+            ) { page ->
+                when (tabs[page]) {
                     DolbyTab.Home ->
                         HomeScreen(
                             state = state,
@@ -176,7 +167,7 @@ fun DolbyApp(
                             onSpeakerVirtualizer = dolbyViewModel::setSpeakerVirtualizer,
                             onHeadphoneVirtualizer = dolbyViewModel::setHeadphoneVirtualizer,
                             onStereo = dolbyViewModel::setStereo,
-                            onOpenEqualizer = { tab = DolbyTab.Equalizer },
+                            onOpenEqualizer = { selectTab(DolbyTab.Equalizer) },
                             onReset = {
                                 dolbyViewModel.resetProfile()
                                 equalizerViewModel.reload()
