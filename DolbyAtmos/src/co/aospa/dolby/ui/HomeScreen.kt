@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
 
 package co.aospa.dolby.ui
 
@@ -65,6 +68,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -126,6 +130,8 @@ fun HomeScreen(
     onStereo: (Int) -> Unit,
     onOpenEqualizer: () -> Unit,
     onReset: () -> Unit,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
 ) {
     var showReset by remember { mutableStateOf(false) }
     val profileLabel = state.profileName.ifBlank { stringResource(R.string.dolby_unknown) }
@@ -149,64 +155,70 @@ fun HomeScreen(
                 enabled = state.enabled,
             )
 
-            Column(
-                modifier =
-                    Modifier.weight(1f)
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 104.dp),
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.weight(1f),
             ) {
-                DolbyMainCard(
-                    enabled = state.dsOn,
-                    onEnabledChange = onToggle,
-                    statusText =
-                        if (state.dsOn) {
-                            stringResource(R.string.dolby_on_with_profile, profileLabel)
-                        } else {
-                            stringResource(R.string.dolby_off)
-                        },
-                    outputDeviceText = deviceLabel,
-                    outputDeviceIcon =
-                        if (state.isOnSpeaker) {
-                            Icons.Rounded.Speaker
-                        } else {
-                            Icons.Rounded.Headphones
-                        },
-                )
-
-                Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
-                    Spacer(Modifier.height(20.dp))
-                    ProfileCarousel(
-                        currentProfile = state.profile,
-                        onProfileChange = onProfile,
-                        enabled = state.enabled,
+                Column(
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 104.dp),
+                ) {
+                    DolbyMainCard(
+                        enabled = state.dsOn,
+                        onEnabledChange = onToggle,
+                        statusText =
+                            if (state.dsOn) {
+                                stringResource(R.string.dolby_on_with_profile, profileLabel)
+                            } else {
+                                stringResource(R.string.dolby_off)
+                            },
+                        outputDeviceText = deviceLabel,
+                        outputDeviceIcon =
+                            if (state.isOnSpeaker) {
+                                Icons.Rounded.Speaker
+                            } else {
+                                Icons.Rounded.Headphones
+                            },
                     )
 
-                    SectionLabel(
-                        title = stringResource(id = R.string.dolby_section_sound),
-                        meta = state.profileName,
-                    )
-                    SoundCard(
-                        state = state,
-                        onIeq = onIeq,
-                        onDialogue = onDialogue,
-                        onBass = onBass,
-                        onVolumeLeveler = onVolumeLeveler,
-                        onOpenEqualizer = onOpenEqualizer,
-                    )
+                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                        Spacer(Modifier.height(20.dp))
+                        ProfileCarousel(
+                            currentProfile = state.profile,
+                            onProfileChange = onProfile,
+                            enabled = state.enabled,
+                        )
 
-                    SectionLabel(
-                        title = stringResource(id = R.string.dolby_section_devices),
-                        meta = state.deviceName,
-                    )
-                    DeviceCard(
-                        state = state,
-                        onSpeakerVirtualizer = onSpeakerVirtualizer,
-                        onHeadphoneVirtualizer = onHeadphoneVirtualizer,
-                        onStereo = onStereo,
-                    )
+                        SectionLabel(
+                            title = stringResource(id = R.string.dolby_section_sound),
+                            meta = state.profileName,
+                        )
+                        SoundCard(
+                            state = state,
+                            onIeq = onIeq,
+                            onDialogue = onDialogue,
+                            onBass = onBass,
+                            onVolumeLeveler = onVolumeLeveler,
+                            onOpenEqualizer = onOpenEqualizer,
+                        )
 
-                    ResetButton(enabled = state.enabled, onClick = { showReset = true })
+                        SectionLabel(
+                            title = stringResource(id = R.string.dolby_section_devices),
+                            meta = state.deviceName,
+                        )
+                        DeviceCard(
+                            state = state,
+                            onSpeakerVirtualizer = onSpeakerVirtualizer,
+                            onHeadphoneVirtualizer = onHeadphoneVirtualizer,
+                            onStereo = onStereo,
+                        )
+
+                        ResetButton(enabled = state.enabled, onClick = { showReset = true })
+                    }
                 }
             }
         }

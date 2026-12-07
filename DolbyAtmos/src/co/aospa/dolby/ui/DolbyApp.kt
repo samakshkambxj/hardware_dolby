@@ -177,6 +177,8 @@ fun DolbyApp(
                                 equalizerViewModel.reload()
                                 scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                             },
+                            isRefreshing = false,
+                            onRefresh = dolbyViewModel::refresh,
                         )
                     DolbyTab.Equalizer ->
                         EqualizerTab(
@@ -205,6 +207,8 @@ fun DolbyApp(
                                 equalizerViewModel.reload()
                                 scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                             },
+                            isRefreshing = state.labLoading,
+                            onRefresh = dolbyViewModel::refreshLabParams,
                         )
                 }
             }
