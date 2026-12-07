@@ -4,10 +4,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package co.aospa.dolby.ui
 
 import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
@@ -74,6 +82,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
@@ -714,13 +723,27 @@ internal fun ValuePill(text: String) {
         contentColor = colors.onSurface,
         shadowElevation = 1.dp,
     ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontSize = 11.5.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
+        AnimatedContent(
+            targetState = text,
+            transitionSpec = {
+                val spatial = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+                val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                (slideInVertically(spatial) { height -> height / 2 } + fadeIn(effects))
+                    .togetherWith(
+                        slideOutVertically(spatial) { height -> -height / 2 } + fadeOut(effects)
+                    )
+            },
+            contentAlignment = Alignment.Center,
+            label = "value_pill",
+        ) { value ->
+            Text(
+                text = value,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+            )
+        }
     }
 }
 
