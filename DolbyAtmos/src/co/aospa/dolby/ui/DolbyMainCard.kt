@@ -48,13 +48,11 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -255,7 +253,7 @@ internal fun DolbyMainCard(
                 Surface(
                     shape =
                         if (enabled) {
-                            MaterialShapes.Cookie9Sided.toShape()
+                            rememberMorphingShape(sides = 9)
                         } else {
                             RoundedCornerShape(24.dp)
                         },

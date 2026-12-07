@@ -277,7 +277,12 @@ private fun ProfileCard(
                         Modifier.size(56.dp)
                             .offset(y = (if (isSelected) bob else 0f).dp)
                             .scale(iconScale),
-                    shape = CircleShape,
+                    shape =
+                        if (isSelected) {
+                            rememberMorphingShape(sides = 9)
+                        } else {
+                            CircleShape
+                        },
                     color = if (isSelected) colors.primary else colors.surfaceContainerHighest,
                     contentColor =
                         if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
