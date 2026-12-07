@@ -80,22 +80,6 @@ class DolbyConstants {
                 PREF_TREBLE_LEVEL,
             )
 
-        /**
-         * Raw DAP ids exposed by the Tuning Lab. The blob only answers to 101..116; the probe in
-         * [co.aospa.dolby.DolbyController] hides anything this HAL rejects.
-         */
-        val LAB_DAP_PARAM_IDS = listOf(106, 107, 109, 112, 114, 115, 117, 118)
-        const val LAB_PARAM_MIN = 0
-        const val LAB_PARAM_MAX = 16
-        const val LAB_PREF_PREFIX = "dolby_lab_"
-        fun labParamPref(paramId: Int) = "$LAB_PREF_PREFIX$paramId"
-
-        /** Fallback sweep when none of [LAB_DAP_PARAM_IDS] answers. */
-        val LAB_SWEEP_RANGE = 100..130
-        val LAB_SWEEP_EXCLUDE: Set<Int> by lazy {
-            DsParam.values().map { it.id }.toSet() + 100
-        }
-
         fun dlog(tag: String, msg: String) {
             if (Log.isLoggable(TAG, Log.DEBUG) || Log.isLoggable(tag, Log.DEBUG)) {
                 Log.d("$TAG-$tag", msg)

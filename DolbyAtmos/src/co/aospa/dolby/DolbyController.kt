@@ -26,11 +26,6 @@ internal class DolbyController private constructor(private val context: Context)
     private val stereoWideningSupported =
         context.getResources().getBoolean(R.bool.dolby_stereo_widening_supported)
 
-    // Tuning Lab support cache. Probes the effect once per id and remembers the answer.
-    private val labLock = Any()
-    private val labSupportCache = mutableMapOf<Int, Boolean>()
-    private val labDiscoveredIds = mutableSetOf<Int>()
-
     // Restore current profile on every media session
     private val playbackCallback =
         object : AudioPlaybackCallback() {
@@ -189,8 +184,6 @@ internal class DolbyController private constructor(private val context: Context)
         // was restored from the effect instead of the stored base.
         runCatching { applyToneGains(profile) }
             .onFailure { Log.e(TAG, "Failed to apply tone gains", it) }
-
-        restoreLabParams(profile)
     }
 
     private fun checkEffect() {
@@ -229,10 +222,6 @@ internal class DolbyController private constructor(private val context: Context)
         checkEffect()
         dolbyEffect.resetProfileSpecificSettings()
         context.deleteSharedPreferences("profile_$profile")
-        synchronized(labLock) {
-            labSupportCache.clear()
-            labDiscoveredIds.clear()
-        }
     }
 
     fun getPreset(profile: Int = this.profile): String {
@@ -553,121 +542,6 @@ internal class DolbyController private constructor(private val context: Context)
 
         return gains
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // Tuning Lab
-    // ---------------------------------------------------------------------------------------------
-
-    fun getLabParams(profile: Int = this.profile): Map<Int, Int> {
-        val result = mutableMapOf<Int, Int>()
-        val ids = (DolbyConstants.LAB_DAP_PARAM_IDS + storedLabIds(profile)).distinct()
-        for (paramId in ids) {
-            readLabParam(paramId, profile)?.let { result[paramId] = it }
-        }
-        if (result.isEmpty()) {
-            // The curated list answered nothing on this HAL revision; sweep the known window.
-            for (paramId in DolbyConstants.LAB_SWEEP_RANGE) {
-                if (paramId in DolbyConstants.LAB_DAP_PARAM_IDS) continue
-                if (paramId in DolbyConstants.LAB_SWEEP_EXCLUDE) continue
-                readLabParam(paramId, profile)?.let {
-                    result[paramId] = it
-                    synchronized(labLock) { labDiscoveredIds.add(paramId) }
-                }
-            }
-            if (result.isNotEmpty()) {
-                dlog(TAG, "Lab sweep found params: ${result.keys.sorted()}")
-            }
-        }
-        return result
-    }
-
-    fun setLabParam(profile: Int, paramId: Int, value: Int) {
-        if (!isLabWritable(paramId, profile)) {
-            throw IllegalArgumentException("Unknown lab param $paramId")
-        }
-        if (value !in DolbyConstants.LAB_PARAM_MIN..DolbyConstants.LAB_PARAM_MAX) {
-            throw IllegalArgumentException("Lab param value out of range")
-        }
-        checkEffect()
-        dolbyEffect.setRawDapParameter(paramId, value, profile)
-        profilePrefs(profile)
-            .edit()
-            .putInt(DolbyConstants.labParamPref(paramId), value)
-            .apply()
-    }
-
-    fun resetLabParams(profile: Int = this.profile) {
-        val prefs = profilePrefs(profile)
-        val editor = prefs.edit()
-        allLabIds(profile).forEach { editor.remove(DolbyConstants.labParamPref(it)) }
-        editor.apply()
-        synchronized(labLock) {
-            labSupportCache.clear()
-            labDiscoveredIds.clear()
-        }
-    }
-
-    private fun restoreLabParams(profile: Int) {
-        val prefs = profilePrefs(profile)
-        for (paramId in allLabIds(profile)) {
-            if (!prefs.contains(DolbyConstants.labParamPref(paramId))) continue
-            val value = prefs.getInt(DolbyConstants.labParamPref(paramId), 0)
-            runCatching {
-                    checkEffect()
-                    dolbyEffect.setRawDapParameter(paramId, value, profile)
-                }
-                .onFailure { dlog(TAG, "Lab param $paramId restore failed: ${it.message}") }
-        }
-    }
-
-    private fun isLabSupported(paramId: Int, profile: Int): Boolean {
-        synchronized(labLock) { labSupportCache[paramId]?.let { return it } }
-        val supported =
-            runCatching {
-                    checkEffect()
-                    dolbyEffect.getRawDapParameter(paramId, profile)
-                }
-                .isSuccess
-        synchronized(labLock) { labSupportCache[paramId] = supported }
-        if (!supported) dlog(TAG, "Lab param $paramId unsupported on this HAL")
-        return supported
-    }
-
-    private fun readLabParam(paramId: Int, profile: Int): Int? {
-        if (!isLabSupported(paramId, profile)) return null
-        return runCatching {
-                checkEffect()
-                dolbyEffect.getRawDapParameter(paramId, profile)
-            }
-            .onFailure {
-                dlog(TAG, "Error reading lab param $paramId: ${it.message}")
-                synchronized(labLock) { labSupportCache[paramId] = false }
-            }
-            .getOrNull()
-    }
-
-    private fun isLabWritable(paramId: Int, profile: Int): Boolean {
-        if (paramId in DolbyConstants.LAB_DAP_PARAM_IDS) return true
-        if (paramId in storedLabIds(profile)) return true
-        synchronized(labLock) { return paramId in labDiscoveredIds }
-    }
-
-    private fun allLabIds(profile: Int = this.profile): List<Int> {
-        val discovered = synchronized(labLock) { labDiscoveredIds.toList() }
-        return (DolbyConstants.LAB_DAP_PARAM_IDS + discovered + storedLabIds(profile))
-            .distinct()
-            .sorted()
-    }
-
-    /** Lab ids that already have a persisted value, so they survive a reboot even after a sweep. */
-    private fun storedLabIds(profile: Int): List<Int> =
-        profilePrefs(profile).all.keys.mapNotNull { key ->
-            if (!key.startsWith(DolbyConstants.LAB_PREF_PREFIX)) {
-                null
-            } else {
-                key.removePrefix(DolbyConstants.LAB_PREF_PREFIX).toIntOrNull()
-            }
-        }
 
     // ---------------------------------------------------------------------------------------------
     // Helpers

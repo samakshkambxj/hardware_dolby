@@ -81,27 +81,6 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) :
     fun getDapParameterInt(param: DsParam, profile: Int = this.profile): Int =
         getDapParameter(param, profile)[0]
 
-    /**
-     * Raw access used by the Tuning Lab. Ids outside the profile-parameter table are rejected by
-     * the effect and surface as a status error, which is exactly how support is probed.
-     */
-    fun getRawDapParameter(paramId: Int, profile: Int = this.profile): Int {
-        val buf = ByteArray(12)
-        val p = (paramId shl 16) + (profile shl 8) + EFFECT_PARAM_GET_PROFILE_PARAMETER
-        checkStatus(getParameter(p, buf))
-        return byteArrayToInt32(buf)
-    }
-
-    fun setRawDapParameter(paramId: Int, value: Int, profile: Int = this.profile) {
-        val buf = ByteArray(20)
-        int32ToByteArray(EFFECT_PARAM_SET_PROFILE_PARAMETER, buf, 0)
-        int32ToByteArray(2, buf, 4)
-        int32ToByteArray(profile, buf, 8)
-        int32ToByteArray(paramId, buf, 12)
-        int32ToByteArray(value, buf, 16)
-        checkStatus(setParameter(EFFECT_PARAM_CPDP_VALUES, buf))
-    }
-
     companion object {
         private const val TAG = "DolbyAudioEffect"
         private val EFFECT_TYPE_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")

@@ -80,8 +80,6 @@ data class DolbyUiState(
     val stereo: Int = 32,
     val volumeLeveler: Boolean = false,
     val volumeLevelerAmount: Int = 0,
-    val labParams: Map<Int, Int> = emptyMap(),
-    val labLoading: Boolean = false,
     val isOnSpeaker: Boolean = true,
     val deviceName: String = "",
     val stereoSupported: Boolean = true,
@@ -378,56 +376,6 @@ class DolbyViewModel(application: Application) : ViewModel() {
         }
     }
 
-    /**
-     * Probes the raw DAP ids off the main thread. The effect call is synchronous and can take a
-     * moment, so the Advanced tab asks for this when it becomes visible instead of blocking Home.
-     */
-    fun refreshLabParams() {
-        val state = _uiState.value
-        val profile = state.profile
-        if (!state.dsOn || profile == -1) {
-            _uiState.value = state.copy(labParams = emptyMap(), labLoading = false)
-            return
-        }
-        _uiState.value = state.copy(labLoading = true)
-        viewModelScope.launch {
-            val params =
-                withContext(Dispatchers.IO) {
-                    runCatching { controller.getLabParams(profile) }
-                        .getOrDefault(emptyMap<Int, Int>())
-                }
-            // The profile may have changed while the probe was running; drop the stale result.
-            if (_uiState.value.profile == profile) {
-                _uiState.value =
-                    _uiState.value.copy(labParams = params, labLoading = false)
-            }
-        }
-    }
-
-    fun setLabParam(paramId: Int, value: Int) {
-        val profile = _uiState.value.profile
-        if (profile == -1) return
-        // Reflect the drag immediately; the effect write follows on the IO dispatcher.
-        _uiState.value = _uiState.value.copy(labParams = _uiState.value.labParams + (paramId to value))
-        viewModelScope.launch {
-            runCatching {
-                    withContext(Dispatchers.IO) { controller.setLabParam(profile, paramId, value) }
-                }
-                .onFailure { Log.e(TAG, "Failed to set lab param $paramId", it) }
-        }
-    }
-
-    fun resetLabParams() {
-        val profile = _uiState.value.profile
-        if (profile == -1) return
-        viewModelScope.launch {
-            runCatching {
-                    withContext(Dispatchers.IO) { controller.resetLabParams(profile) }
-                }
-                .onFailure { Log.e(TAG, "Failed to reset lab params", it) }
-            refreshLabParams()
-        }
-    }
 
     fun resetProfile() {
         runCatching { controller.resetProfileSpecificSettings() }
@@ -435,7 +383,6 @@ class DolbyViewModel(application: Application) : ViewModel() {
         // The profile file was deleted; re-acquire a fresh SharedPreferences instance.
         store.profile = runCatching { controller.profile }.getOrDefault(store.profile)
         refresh()
-        _uiState.value = _uiState.value.copy(labParams = emptyMap(), labLoading = false)
     }
 
     /**

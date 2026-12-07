@@ -152,7 +152,6 @@
     <string name="dolby_advanced">Advanced</string>
     <string name="dolby_section_tone">Tone</string>
     <string name="dolby_section_advanced">Advanced tuning</string>
-    <string name="dolby_section_lab">Tuning lab</string>
     <string name="dolby_bass">Bass</string>
     <string name="dolby_mid">Mid</string>
     <string name="dolby_treble">Treble</string>
@@ -178,11 +177,5 @@
     <string name="dolby_reverb_suppression_summary">Removes unwanted room reverb from the mix</string>
     <string name="dolby_reverb_amount">Reverb suppression amount</string>
     <string name="dolby_reverb_amount_summary">How aggressively reverb is removed</string>
-    <string name="dolby_tuning_lab">Tuning lab</string>
-    <string name="dolby_tuning_lab_summary">Raw DAP controls · only IDs this HAL answers</string>
-    <string name="dolby_tuning_lab_param">DAP parameter %1$d</string>
-    <string name="dolby_tuning_lab_empty">No experimental parameters answered on this HAL</string>
-    <string name="dolby_tuning_lab_reset">Reset lab values</string>
-    <string name="dolby_tuning_lab_footer">These IDs have no public meaning. Change one at a time and listen; values persist per profile.</string>
 
 </resources>

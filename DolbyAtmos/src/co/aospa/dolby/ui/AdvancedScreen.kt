@@ -37,18 +37,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,11 +84,7 @@ fun AdvancedScreen(
     onVirtualBass: (Boolean) -> Unit,
     onReverbSuppression: (Boolean) -> Unit,
     onReverbAmount: (Int) -> Unit,
-    onLabParam: (Int, Int) -> Unit,
-    onResetLab: () -> Unit,
     onReset: () -> Unit,
-    isRefreshing: Boolean = false,
-    onRefresh: () -> Unit = {},
 ) {
     var showReset by remember { mutableStateOf(false) }
     var showCurve by remember { mutableStateOf(false) }
@@ -113,18 +104,14 @@ fun AdvancedScreen(
         ) {
             AdvancedHeader(onReset = { showReset = true }, enabled = state.enabled)
 
-            PullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = onRefresh,
-                modifier = Modifier.weight(1f),
+            Column(
+                modifier =
+                    Modifier.weight(1f)
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 104.dp),
             ) {
-                Column(
-                    modifier =
-                        Modifier.fillMaxSize()
-                            .verticalScroll(scrollState)
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 104.dp),
-                ) {
                     Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
                         SectionLabel(
                             title = stringResource(id = R.string.dolby_section_tone),
@@ -288,20 +275,6 @@ fun AdvancedScreen(
                                 )
                             }
                         }
-
-                        SectionLabel(
-                            title = stringResource(id = R.string.dolby_section_lab),
-                            meta = "",
-                        )
-                        TuningLabCard(
-                            labParams = state.labParams,
-                            labLoading = state.labLoading,
-                            enabled = state.enabled,
-                            onParamChange = onLabParam,
-                            onReset = onResetLab,
-                        )
-
-                        ResetButton(enabled = state.enabled, onClick = { showReset = true })
                     }
                 }
             }
@@ -440,105 +413,6 @@ private fun AdvancedSliderRow(
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-@Composable
-private fun TuningLabCard(
-    labParams: Map<Int, Int>,
-    labLoading: Boolean,
-    enabled: Boolean,
-    onParamChange: (Int, Int) -> Unit,
-    onReset: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    var expanded by remember { mutableStateOf(false) }
-
-    Column(
-        modifier =
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.surfaceContainer),
-    ) {
-        Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .clickable { expanded = !expanded }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RowIcon(R.drawable.ic_eq_curve)
-            Spacer(Modifier.width(13.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(id = R.string.dolby_tuning_lab),
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(id = R.string.dolby_tuning_lab_summary),
-                    fontSize = 11.5.sp,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                if (labLoading && labParams.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        LoadingIndicator(modifier = Modifier.size(40.dp))
-                    }
-                } else if (labParams.isEmpty()) {
-                    Text(
-                        text = stringResource(id = R.string.dolby_tuning_lab_empty),
-                        fontSize = 12.5.sp,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                } else {
-                    labParams.toSortedMap().forEach { (paramId, value) ->
-                        AdvancedSliderRow(
-                            title = stringResource(id = R.string.dolby_tuning_lab_param, paramId),
-                            value = value,
-                            valueRange = 0..16,
-                            steps = 15,
-                            enabled = enabled,
-                            onValueChange = { onParamChange(paramId, it) },
-                        )
-                    }
-                    TextButton(
-                        onClick = onReset,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Text(stringResource(id = R.string.dolby_tuning_lab_reset))
-                    }
-                }
-                Text(
-                    text = stringResource(id = R.string.dolby_tuning_lab_footer),
-                    fontSize = 11.5.sp,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-        }
     }
 }
 

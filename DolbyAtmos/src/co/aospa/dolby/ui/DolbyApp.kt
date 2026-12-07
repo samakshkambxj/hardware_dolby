@@ -205,15 +205,11 @@ fun DolbyApp(
                             onVirtualBass = dolbyViewModel::setVirtualBass,
                             onReverbSuppression = dolbyViewModel::setReverbSuppression,
                             onReverbAmount = dolbyViewModel::setReverbAmount,
-                            onLabParam = dolbyViewModel::setLabParam,
-                            onResetLab = dolbyViewModel::resetLabParams,
                             onReset = {
                                 dolbyViewModel.resetProfile()
                                 equalizerViewModel.reload()
                                 scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                             },
-                            isRefreshing = state.labLoading,
-                            onRefresh = dolbyViewModel::refreshLabParams,
                         )
                 }
             }
