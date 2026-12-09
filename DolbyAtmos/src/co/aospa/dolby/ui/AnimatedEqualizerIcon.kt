@@ -38,9 +38,10 @@ internal fun AnimatedEqualizerIcon(
     modifier: Modifier = Modifier,
     size: Dp = 21.dp,
     barCount: Int = 5,
+    animated: Boolean = true,
 ) {
     val barHeights =
-        if (rememberReducedMotion()) {
+        if (!animated || rememberReducedMotion()) {
             List(barCount) { index ->
                 val center = (barCount - 1) / 2f
                 val distance = if (center == 0f) 0f else kotlin.math.abs(index - center) / center

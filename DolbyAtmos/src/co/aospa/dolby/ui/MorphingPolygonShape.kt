@@ -6,14 +6,12 @@
 
 package co.aospa.dolby.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -77,17 +75,12 @@ fun rememberMorphingShape(
         return MorphingPolygonShape(sides = sides, morph = 0.65f)
     }
 
-    val transition = rememberInfiniteTransition(label = "morphing_shape")
-    val morph by
-        transition.animateFloat(
-            initialValue = 0.15f,
+    val morph = remember { Animatable(0.15f) }
+    LaunchedEffect(sides, durationMillis) {
+        morph.animateTo(
             targetValue = 1f,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(durationMillis, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-            label = "morphing_shape_progress",
+            animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
         )
-    return MorphingPolygonShape(sides = sides, morph = morph)
+    }
+    return MorphingPolygonShape(sides = sides, morph = morph.value)
 }

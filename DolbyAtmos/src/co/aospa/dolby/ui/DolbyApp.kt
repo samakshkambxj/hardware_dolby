@@ -416,6 +416,7 @@ private fun NavGlyph(
     if (tab == DolbyTab.Equalizer) {
         AnimatedEqualizerIcon(
             color = content,
+            animated = selected,
             modifier =
                 Modifier.semantics {
                     if (describeIcon && !selected) contentDescription = label
@@ -427,7 +428,7 @@ private fun NavGlyph(
     } else {
         val bob: Float
         val tilt: Float
-        if (rememberReducedMotion()) {
+        if (!selected || rememberReducedMotion()) {
             bob = 0f
             tilt = 0f
         } else {
