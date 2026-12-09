@@ -239,6 +239,12 @@
     <string name="preset_processing">Processing…</string>
     <string name="preset_batch_export_prompt">Export all %1$d custom presets to one file?</string>
     <string name="preset_export_all">Export all</string>
+    <string name="preset_search_hint">Search presets…</string>
+    <string name="preset_search_no_results">No presets match your search</string>
+    <string name="preset_filter_all">All</string>
+    <string name="preset_filter_stock">Stock</string>
+    <string name="preset_filter_custom">Custom</string>
+    <string name="preset_filter_autoeq">AutoEQ</string>
 
     <!-- AutoEQ -->
     <string name="dolby_autoeq_title">Apply AutoEQ profile</string>

@@ -50,8 +50,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
@@ -62,6 +64,8 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
@@ -72,9 +76,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -135,6 +142,7 @@ import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
 import co.aospa.dolby.ui.DolbyTopAppBar
 import co.aospa.dolby.ui.DolbyTooltip
+import co.aospa.dolby.ui.ExpressiveEmptyState
 import co.aospa.dolby.ui.ExpressiveSlider
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -143,6 +151,13 @@ import kotlinx.coroutines.launch
 enum class EqualizerViewMode {
     CURVE,
     SLIDERS,
+}
+
+private enum class PresetFilter {
+    ALL,
+    STOCK,
+    CUSTOM,
+    AUTOEQ,
 }
 
 @Composable
@@ -562,6 +577,22 @@ private fun ModernEqualizerContent(
     val isBandModeCompatible = preset.bandMode == bandMode
     val canEdit = enabled && (isBandModeCompatible || isFlatPreset)
     val isActive = canEdit && !isFlatPreset
+    var searchQuery by remember { mutableStateOf("") }
+    var presetFilter by remember { mutableStateOf(PresetFilter.ALL) }
+    val filteredPresets =
+        remember(presets, searchQuery, presetFilter) {
+            presets.filter { item ->
+                val isAutoEq = item.name.startsWith("AutoEQ:", ignoreCase = true)
+                val matchesFilter =
+                    when (presetFilter) {
+                        PresetFilter.ALL -> true
+                        PresetFilter.STOCK -> !item.isUserDefined
+                        PresetFilter.CUSTOM -> item.isUserDefined && !isAutoEq
+                        PresetFilter.AUTOEQ -> isAutoEq
+                    }
+                matchesFilter && item.name.contains(searchQuery, ignoreCase = true)
+            }
+        }
 
     Column(
         modifier =
@@ -573,14 +604,28 @@ private fun ModernEqualizerContent(
             ).alpha(if (enabled) 1f else 0.38f),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        PresetHeroCard(
-            presets = presets,
-            currentPreset = preset,
-            customPresetCount = presets.count { it.isUserDefined },
-            enabled = enabled,
-            isActive = enabled,
-            onPresetSelected = onPresetSelected,
+        PresetSearchAndFilters(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            selectedFilter = presetFilter,
+            onFilterChange = { presetFilter = it },
         )
+
+        if (filteredPresets.isEmpty()) {
+            ExpressiveEmptyState(
+                icon = Icons.Rounded.SearchOff,
+                title = stringResource(R.string.preset_search_no_results),
+            )
+        } else {
+            PresetHeroCard(
+                presets = filteredPresets,
+                currentPreset = preset,
+                customPresetCount = presets.count { it.isUserDefined },
+                enabled = enabled,
+                isActive = enabled,
+                onPresetSelected = onPresetSelected,
+            )
+        }
 
         AnimatedVisibility(
             visible = !isBandModeCompatible && !isFlatPreset,
@@ -639,6 +684,85 @@ private fun ModernEqualizerContent(
             onGainChange = onBandGainChange,
             enabled = canEdit,
         )
+    }
+}
+
+@Composable
+private fun PresetSearchAndFilters(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    selectedFilter: PresetFilter,
+    onFilterChange: (PresetFilter) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.preset_search_hint)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = stringResource(R.string.preset_search_hint),
+                )
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Clear,
+                            contentDescription = stringResource(R.string.dolby_autoeq_clear),
+                        )
+                    }
+                }
+            },
+            singleLine = true,
+            shape = CircleShape,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(PresetFilter.entries) { filter ->
+                val selected = filter == selectedFilter
+                FilterChip(
+                    selected = selected,
+                    onClick = { onFilterChange(filter) },
+                    label = {
+                        Text(
+                            text =
+                                stringResource(
+                                    when (filter) {
+                                        PresetFilter.ALL -> R.string.preset_filter_all
+                                        PresetFilter.STOCK -> R.string.preset_filter_stock
+                                        PresetFilter.CUSTOM -> R.string.preset_filter_custom
+                                        PresetFilter.AUTOEQ -> R.string.preset_filter_autoeq
+                                    }
+                                ),
+                            style =
+                                if (selected) {
+                                    MaterialTheme.typography.labelLargeEmphasized
+                                } else {
+                                    MaterialTheme.typography.labelLarge
+                                },
+                        )
+                    },
+                    leadingIcon =
+                        if (selected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            }
+                        } else null,
+                    shape = CircleShape,
+                )
+            }
+        }
     }
 }
 
