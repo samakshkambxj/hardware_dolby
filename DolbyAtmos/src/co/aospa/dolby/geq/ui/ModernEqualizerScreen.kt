@@ -50,17 +50,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Save
@@ -78,8 +79,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -92,8 +93,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SplitButtonDefaults
-import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -102,6 +101,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -141,7 +142,6 @@ import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
 import co.aospa.dolby.ui.DolbyTopAppBar
-import co.aospa.dolby.ui.DolbyTooltip
 import co.aospa.dolby.ui.ExpressiveEmptyState
 import co.aospa.dolby.ui.ExpressiveSlider
 import kotlin.math.abs
@@ -175,7 +175,7 @@ fun ModernEqualizerScreen(
     val bandMode by viewModel.bandMode.collectAsState()
     val bandGains = remember(preset.bandGains, bandMode) { bandMode.project(preset.bandGains) }
 
-    var showActions by remember { mutableStateOf(false) }
+    var showActionMenu by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -210,130 +210,6 @@ fun ModernEqualizerScreen(
                                 modifier = Modifier.padding(end = 8.dp).size(24.dp),
                             )
                         }
-                        DolbyTooltip(text = stringResource(R.string.preset_import_export)) {
-                            IconButton(
-                                onClick = {
-                                    context.startActivity(
-                                        Intent(context, PresetImportExportActivity::class.java)
-                                    )
-                                },
-                                enabled = enabled,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ImportExport,
-                                    contentDescription =
-                                        stringResource(R.string.preset_import_export),
-                                )
-                            }
-                        }
-                        DolbyTooltip(text = stringResource(R.string.dolby_autoeq_title)) {
-                            IconButton(
-                                onClick = { showAutoEqDialog = true },
-                                enabled = enabled,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Headphones,
-                                    contentDescription = stringResource(R.string.dolby_autoeq_title),
-                                )
-                            }
-                        }
-                        Box(modifier = Modifier.padding(end = 8.dp)) {
-                        SplitButtonLayout(
-                            leadingButton = {
-                                DolbyTooltip(
-                                    text = stringResource(R.string.dolby_save_preset)
-                                ) {
-                                    SplitButtonDefaults.TonalLeadingButton(
-                                        enabled = enabled,
-                                        onClick = { showSaveDialog = true },
-                                        colors =
-                                            ButtonDefaults.filledTonalButtonColors(
-                                                containerColor =
-                                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Save,
-                                            contentDescription =
-                                                stringResource(R.string.dolby_save_preset),
-                                            modifier =
-                                                Modifier.size(SplitButtonDefaults.LeadingIconSize),
-                                        )
-                                    }
-                                }
-                            },
-                            trailingButton = {
-                                DolbyTooltip(
-                                    text = stringResource(R.string.dolby_more_options)
-                                ) {
-                                    SplitButtonDefaults.TonalTrailingButton(
-                                        enabled = enabled,
-                                        checked = showActions,
-                                        onCheckedChange = { showActions = it },
-                                        colors =
-                                            ButtonDefaults.filledTonalButtonColors(
-                                                containerColor =
-                                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.MoreVert,
-                                            contentDescription =
-                                                stringResource(R.string.dolby_more_options),
-                                            modifier =
-                                                Modifier.size(SplitButtonDefaults.TrailingIconSize),
-                                        )
-                                    }
-                                }
-                            },
-                        )
-                        DropdownMenu(
-                            expanded = showActions,
-                            onDismissRequest = { showActions = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.dolby_geq_reset_gains)) },
-                                leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
-                                onClick = {
-                                    showActions = false
-                                    showResetDialog = true
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(stringResource(R.string.dolby_geq_manage_presets))
-                                },
-                                leadingIcon = { Icon(Icons.Rounded.LibraryMusic, null) },
-                                onClick = {
-                                    showActions = false
-                                    showManagePresets = true
-                                },
-                            )
-                            if (preset.isUserDefined) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.dolby_geq_delete_preset),
-                                            color = MaterialTheme.colorScheme.error,
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Delete,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error,
-                                        )
-                                    },
-                                    onClick = {
-                                        showActions = false
-                                        showDeleteDialog = true
-                                    },
-                                )
-                            }
-                        }
-                        }
                     }
                 },
             )
@@ -359,6 +235,87 @@ fun ModernEqualizerScreen(
                 bottomPadding = bottomPadding,
                 modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
             )
+
+            if (enabled) {
+                FloatingActionButtonMenu(
+                    expanded = showActionMenu,
+                    button = {
+                        ToggleFloatingActionButton(
+                            checked = showActionMenu,
+                            onCheckedChange = { showActionMenu = it },
+                        ) {
+                            Icon(
+                                imageVector =
+                                    if (showActionMenu) Icons.Rounded.Close else Icons.Rounded.Add,
+                                contentDescription =
+                                    stringResource(R.string.dolby_equalizer_actions),
+                                modifier =
+                                    with(ToggleFloatingActionButtonDefaults) {
+                                        Modifier.animateIcon({ checkedProgress })
+                                    },
+                            )
+                        }
+                    },
+                    modifier =
+                        Modifier.align(Alignment.BottomEnd)
+                            .padding(end = 8.dp, bottom = bottomPadding),
+                ) {
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            showActionMenu = false
+                            showSaveDialog = true
+                        },
+                        text = { Text(stringResource(R.string.dolby_save_preset)) },
+                        icon = { Icon(Icons.Rounded.Save, contentDescription = null) },
+                    )
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            showActionMenu = false
+                            showManagePresets = true
+                        },
+                        text = { Text(stringResource(R.string.dolby_geq_manage_presets)) },
+                        icon = { Icon(Icons.Rounded.LibraryMusic, contentDescription = null) },
+                    )
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            showActionMenu = false
+                            context.startActivity(
+                                Intent(context, PresetImportExportActivity::class.java)
+                            )
+                        },
+                        text = { Text(stringResource(R.string.preset_import_export)) },
+                        icon = { Icon(Icons.Rounded.ImportExport, contentDescription = null) },
+                    )
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            showActionMenu = false
+                            showAutoEqDialog = true
+                        },
+                        text = { Text(stringResource(R.string.dolby_autoeq_title)) },
+                        icon = { Icon(Icons.Rounded.Headphones, contentDescription = null) },
+                    )
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            showActionMenu = false
+                            showResetDialog = true
+                        },
+                        text = { Text(stringResource(R.string.dolby_geq_reset_gains)) },
+                        icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
+                    )
+                    if (preset.isUserDefined) {
+                        FloatingActionButtonMenuItem(
+                            onClick = {
+                                showActionMenu = false
+                                showDeleteDialog = true
+                            },
+                            text = { Text(stringResource(R.string.dolby_geq_delete_preset)) },
+                            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                }
+            }
         }
     }
 

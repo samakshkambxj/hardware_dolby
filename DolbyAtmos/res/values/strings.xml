@@ -109,6 +109,7 @@
     <!-- Compose UI -->
     <string name="dolby_home">Home</string>
     <string name="dolby_equalizer">Equalizer</string>
+    <string name="dolby_equalizer_actions">Equalizer actions</string>
     <string name="dolby_more_options">More options</string>
     <string name="dolby_immersive_audio">Immersive audio</string>
     <string name="dolby_section_profile">Profile</string>
