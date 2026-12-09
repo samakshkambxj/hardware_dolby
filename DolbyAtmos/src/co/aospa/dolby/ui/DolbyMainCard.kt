@@ -70,7 +70,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
+import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -126,6 +128,7 @@ internal fun DolbyMainCard(
     statusText: String? = null,
     outputDeviceText: String? = null,
     outputDeviceIcon: ImageVector? = null,
+    presetGains: List<Int> = emptyList(),
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -271,6 +274,7 @@ internal fun DolbyMainCard(
                     accentColor = waveAccentColor,
                     barCount = 28,
                     animated = enabled,
+                    presetGains = presetGains,
                 )
             }
             Row(
@@ -393,6 +397,7 @@ private fun AnimatedWaveformBanner(
     accentColor: Color = MaterialTheme.colorScheme.tertiary,
     barCount: Int = 30,
     animated: Boolean = true,
+    presetGains: List<Int> = emptyList(),
 ) {
     val shouldAnimate = animated && !rememberReducedMotion()
     val activityScale by
@@ -451,12 +456,22 @@ private fun AnimatedWaveformBanner(
             val centerX = position * canvasWidth
 
             val envelope =
-                (gaussian(position, 0.30f, 0.13f) * 0.95f +
-                        gaussian(position, 0.62f, 0.12f) * 0.82f +
-                        gaussian(position, 0.46f, 0.06f) * 0.48f +
-                        gaussian(position, 0.83f, 0.09f) * 0.34f +
-                        gaussian(position, 0.12f, 0.09f) * 0.28f)
-                    .coerceIn(0f, 1f)
+                if (presetGains.isEmpty()) {
+                    (gaussian(position, 0.30f, 0.13f) * 0.95f +
+                            gaussian(position, 0.62f, 0.12f) * 0.82f +
+                            gaussian(position, 0.46f, 0.06f) * 0.48f +
+                            gaussian(position, 0.83f, 0.09f) * 0.34f +
+                            gaussian(position, 0.12f, 0.09f) * 0.28f)
+                        .coerceIn(0f, 1f)
+                } else {
+                    val gainIndex =
+                        (position * presetGains.lastIndex).roundToInt().coerceIn(
+                            0,
+                            presetGains.lastIndex,
+                        )
+                    val gainLevel = abs(presetGains[gainIndex].coerceIn(-100, 100)) / 100f
+                    0.16f + gainLevel * 0.84f
+                }
 
             val ripple =
                 if (shouldAnimate) {

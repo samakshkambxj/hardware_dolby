@@ -194,6 +194,7 @@ fun HomeScreen(
                             } else {
                                 Icons.Rounded.Headphones
                             },
+                        presetGains = state.presetGains,
                     )
 
                     Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
