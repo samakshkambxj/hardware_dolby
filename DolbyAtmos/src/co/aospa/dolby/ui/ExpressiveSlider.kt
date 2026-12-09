@@ -39,17 +39,16 @@ fun ExpressiveSlider(
     colors: SliderColors = SliderDefaults.colors(),
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
-    state.value = value
 
     Slider(
-        state = state,
+        value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interactionSource,
+        steps = steps,
         thumb = {
             SliderDefaults.Thumb(
                 interactionSource = interactionSource,
@@ -67,6 +66,7 @@ fun ExpressiveSlider(
                 valueRange = valueRange,
             )
         },
+        valueRange = valueRange,
     )
 }
 
