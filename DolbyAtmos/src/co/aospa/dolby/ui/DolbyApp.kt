@@ -105,6 +105,7 @@ fun DolbyApp(
     initialTab: DolbyTab = DolbyTab.Home,
 ) {
     val state by dolbyViewModel.uiState.collectAsState()
+    val isRefreshing by dolbyViewModel.isRefreshing.collectAsState()
     val context = LocalContext.current
     val tabs = remember { DolbyTab.entries }
     val pagerState = rememberPagerState(initialPage = initialTab.ordinal) { tabs.size }
@@ -206,8 +207,8 @@ fun DolbyApp(
                                     equalizerViewModel.reload()
                                     scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                                 },
-                                isRefreshing = false,
-                                onRefresh = dolbyViewModel::refresh,
+                                isRefreshing = isRefreshing,
+                                onRefresh = dolbyViewModel::refreshFromUser,
                             )
                         DolbyTab.Equalizer ->
                             EqualizerTab(

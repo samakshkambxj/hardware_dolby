@@ -35,6 +35,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -170,11 +171,16 @@ fun AutoEqSelectionDialog(
                     )
                 }
 
+                if (isLoading && filteredList.isNotEmpty()) {
+                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+
                 when {
                     isLoading && filteredList.isEmpty() -> {
                         ExpressiveLoadingState(
                             message = stringResource(R.string.dolby_autoeq_loading),
                             modifier = Modifier.weight(1f),
+                            wavy = true,
                         )
                     }
                     filteredList.isEmpty() -> {
@@ -195,8 +201,8 @@ fun AutoEqSelectionDialog(
                                 Surface(
                                     onClick = {
                                         viewModel.applyAutoEqProfileNetwork(context, entry)
-                                        onDismiss()
                                     },
+                                    enabled = !isLoading,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(20.dp),
                                     color =

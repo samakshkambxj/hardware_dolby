@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -46,6 +47,7 @@ import co.aospa.dolby.R
 fun ExpressiveLoadingState(
     message: String,
     modifier: Modifier = Modifier,
+    wavy: Boolean = false,
 ) {
     Column(
         modifier =
@@ -59,10 +61,17 @@ fun ExpressiveLoadingState(
             shape = MaterialShapes.Cookie9Sided.toShape(),
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
         ) {
-            LoadingIndicator(
-                modifier = Modifier.padding(14.dp).size(56.dp),
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (wavy) {
+                CircularWavyProgressIndicator(
+                    modifier = Modifier.padding(14.dp).size(56.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                LoadingIndicator(
+                    modifier = Modifier.padding(14.dp).size(56.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         Text(
             text = message,

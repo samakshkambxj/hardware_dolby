@@ -111,6 +111,9 @@ class DolbyViewModel(application: Application) : ViewModel() {
     private val _uiState = MutableStateFlow(DolbyUiState())
     val uiState = _uiState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     private val audioDeviceCallback =
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
@@ -232,6 +235,18 @@ class DolbyViewModel(application: Application) : ViewModel() {
                     runCatching { controller.getVolumeLevelerAmount(profile) }
                         .getOrElse { storedInt(PREF_VOLUME_AMOUNT, previous.volumeLevelerAmount) },
             )
+    }
+
+    fun refreshFromUser() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            try {
+                withContext(Dispatchers.IO) { refresh() }
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
     }
 
     fun setDsOn(value: Boolean) {
