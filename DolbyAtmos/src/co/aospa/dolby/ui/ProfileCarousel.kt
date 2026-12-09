@@ -10,12 +10,10 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -223,21 +221,27 @@ private fun ProfileCard(
     val iconScale by
         animateFloatAsState(
             targetValue = if (isSelected) 1f else 0.9f,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "profile_icon_scale",
         )
 
-    val idle = rememberInfiniteTransition()
-    val bob by
-        idle.animateFloat(
-            initialValue = 0f,
-            targetValue = -4f,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-        )
+    val bob: Float
+    if (rememberReducedMotion()) {
+        bob = 0f
+    } else {
+        val idle = rememberInfiniteTransition()
+        val animatedBob by
+            idle.animateFloat(
+                initialValue = 0f,
+                targetValue = -4f,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+            )
+        bob = animatedBob
+    }
 
     Card(
         modifier =

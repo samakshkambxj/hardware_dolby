@@ -13,7 +13,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -137,6 +136,7 @@ fun InteractiveFrequencyResponseCurve(
         mutableStateOf(bandGains.map { it.gain.toFloat() })
     }
     val transitionProgress = remember(bandGains.size) { Animatable(1f) }
+    val transitionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
     LaunchedEffect(bandGains) {
         if (draggedIndex == null) {
@@ -150,7 +150,7 @@ fun InteractiveFrequencyResponseCurve(
                 fromPoints = current
                 targetPoints = newTargets
                 transitionProgress.snapTo(0f)
-                transitionProgress.animateTo(1f, animationSpec = tween(220))
+                transitionProgress.animateTo(1f, animationSpec = transitionSpec)
                 fromPoints = newTargets
                 dragPoints = newTargets
             } else {

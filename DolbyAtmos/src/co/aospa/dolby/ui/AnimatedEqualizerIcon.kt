@@ -39,22 +39,32 @@ internal fun AnimatedEqualizerIcon(
     size: Dp = 21.dp,
     barCount: Int = 5,
 ) {
-    val transition = rememberInfiniteTransition()
     val barHeights =
-        List(barCount) { index ->
-            transition.animateFloat(
-                initialValue = 0.25f,
-                targetValue = 1f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation =
-                            tween(
-                                durationMillis = 800 + index * 60,
-                                easing = FastOutSlowInEasing,
+        if (rememberReducedMotion()) {
+            List(barCount) { index ->
+                val center = (barCount - 1) / 2f
+                val distance = if (center == 0f) 0f else kotlin.math.abs(index - center) / center
+                1f - 0.55f * distance.coerceIn(0f, 1f)
+            }
+        } else {
+            val transition = rememberInfiniteTransition()
+            List(barCount) { index ->
+                val height by
+                    transition.animateFloat(
+                        initialValue = 0.25f,
+                        targetValue = 1f,
+                        animationSpec =
+                            infiniteRepeatable(
+                                animation =
+                                    tween(
+                                        durationMillis = 800 + index * 60,
+                                        easing = FastOutSlowInEasing,
+                                    ),
+                                repeatMode = RepeatMode.Reverse,
                             ),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-            )
+                    )
+                height
+            }
         }
 
     Canvas(modifier.size(size)) {
@@ -75,7 +85,7 @@ internal fun AnimatedEqualizerIcon(
         var currentX = 0f
         barHeights.forEachIndexed { index, height ->
             val barWidth = baseBarWidth * barWidths[index]
-            val barHeight = canvasHeight * height.value
+            val barHeight = canvasHeight * height
             drawRoundRect(
                 color = color,
                 topLeft = Offset(currentX, canvasHeight - barHeight),

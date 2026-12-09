@@ -73,6 +73,10 @@ fun rememberMorphingShape(
     sides: Int = 9,
     durationMillis: Int = 6000,
 ): Shape {
+    if (rememberReducedMotion()) {
+        return MorphingPolygonShape(sides = sides, morph = 0.65f)
+    }
+
     val transition = rememberInfiniteTransition(label = "morphing_shape")
     val morph by
         transition.animateFloat(

@@ -13,12 +13,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -201,11 +199,7 @@ internal fun DolbyMainCard(
     val logoScale by
         animateFloatAsState(
             targetValue = if (enabled) 1f else 0.94f,
-            animationSpec =
-                spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "dolby_logo_scale",
         )
     val logoRotation by
@@ -400,6 +394,7 @@ private fun AnimatedWaveformBanner(
     barCount: Int = 30,
     animated: Boolean = true,
 ) {
+    val shouldAnimate = animated && !rememberReducedMotion()
     val activityScale by
         animateFloatAsState(
             targetValue = if (animated) 1f else 0.32f,
@@ -409,7 +404,7 @@ private fun AnimatedWaveformBanner(
 
     val phase: Float
     val swell: Float
-    if (animated) {
+    if (shouldAnimate) {
         val infiniteTransition = rememberInfiniteTransition(label = "waveform_banner")
         val animatedPhase by
             infiniteTransition.animateFloat(
@@ -464,7 +459,7 @@ private fun AnimatedWaveformBanner(
                     .coerceIn(0f, 1f)
 
             val ripple =
-                if (animated) {
+                if (shouldAnimate) {
                     0.70f + 0.30f * sin(phase + position * 13f)
                 } else {
                     0.85f
