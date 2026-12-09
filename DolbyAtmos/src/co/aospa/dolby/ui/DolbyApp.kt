@@ -18,24 +18,20 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -50,12 +46,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalFloatingToolbar
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,8 +62,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,7 +78,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
@@ -115,6 +113,31 @@ fun DolbyApp(
     val scope = rememberCoroutineScope()
     val resetMessage = stringResource(R.string.dolby_profile_reset)
     val useRail = LocalConfiguration.current.screenWidthDp >= 840
+    val activeScrollState =
+        when (tab) {
+            DolbyTab.Home -> homeScroll
+            DolbyTab.Equalizer -> equalizerScroll
+            DolbyTab.Advanced -> advancedScroll
+        }
+    var navigationExpanded by remember { mutableStateOf(true) }
+
+    LaunchedEffect(activeScrollState) {
+        navigationExpanded = true
+        var previousValue = activeScrollState.value
+        var directionDistance = 0
+        snapshotFlow { activeScrollState.value }.collect { currentValue ->
+            val delta = currentValue - previousValue
+            if ((delta > 0 && directionDistance < 0) || (delta < 0 && directionDistance > 0)) {
+                directionDistance = 0
+            }
+            directionDistance += delta
+            when {
+                currentValue == 0 || directionDistance < -24 -> navigationExpanded = true
+                directionDistance > 24 && currentValue > 48 -> navigationExpanded = false
+            }
+            previousValue = currentValue
+        }
+    }
 
     fun selectTab(target: DolbyTab) {
         scope.launch { pagerState.animateScrollToPage(target.ordinal) }
@@ -143,86 +166,87 @@ fun DolbyApp(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Box(Modifier.fillMaxSize()) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
-                key = { tabs[it].name },
-            ) { page ->
-                when (tabs[page]) {
-                    DolbyTab.Home ->
-                        HomeScreen(
-                            state = state,
-                            scrollState = homeScroll,
-                            onToggle = dolbyViewModel::setDsOn,
-                            onProfile = dolbyViewModel::setProfile,
-                            onIeq = dolbyViewModel::setIeq,
-                            onDialogue = dolbyViewModel::setDialogue,
-                            onBass = dolbyViewModel::setBass,
-                            onVolumeLeveler = dolbyViewModel::setVolumeLeveler,
-                            onSpeakerVirtualizer = dolbyViewModel::setSpeakerVirtualizer,
-                            onHeadphoneVirtualizer = dolbyViewModel::setHeadphoneVirtualizer,
-                            onStereo = dolbyViewModel::setStereo,
-                            onOpenEqualizer = { selectTab(DolbyTab.Equalizer) },
-                            onReset = {
-                                dolbyViewModel.resetProfile()
-                                equalizerViewModel.reload()
-                                scope.launch { snackbarHostState.showSnackbar(resetMessage) }
-                            },
-                            isRefreshing = false,
-                            onRefresh = dolbyViewModel::refresh,
-                        )
-                    DolbyTab.Equalizer ->
-                        EqualizerTab(
-                            viewModel = equalizerViewModel,
-                            profileName = state.profileName,
-                            enabled = state.enabled,
-                            scrollState = equalizerScroll,
-                        )
-                    DolbyTab.Advanced ->
-                        AdvancedScreen(
-                            state = state,
-                            scrollState = advancedScroll,
-                            onBassLevel = dolbyViewModel::setBassLevel,
-                            onBassCurve = dolbyViewModel::setBassCurve,
-                            onMidLevel = dolbyViewModel::setMidLevel,
-                            onTrebleLevel = dolbyViewModel::setTrebleLevel,
-                            onVolumeLevelerAmount = dolbyViewModel::setVolumeLevelerAmount,
-                            onIeqAmount = dolbyViewModel::setIeqAmount,
-                            onDialogueDucking = dolbyViewModel::setDialogueDucking,
-                            onVirtualBass = dolbyViewModel::setVirtualBass,
-                            onReverbSuppression = dolbyViewModel::setReverbSuppression,
-                            onReverbAmount = dolbyViewModel::setReverbAmount,
-                            onReset = {
-                                dolbyViewModel.resetProfile()
-                                equalizerViewModel.reload()
-                                scope.launch { snackbarHostState.showSnackbar(resetMessage) }
-                            },
-                        )
-                }
-            }
-
+        Row(Modifier.fillMaxSize()) {
             if (useRail) {
-                FloatingNavRail(
-                    selected = tab,
-                    onSelect = { selectTab(it) },
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
-                )
-            } else {
-                FloatingNavBar(
-                    selected = tab,
-                    onSelect = { selectTab(it) },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                WideNavRail(selected = tab, onSelect = { selectTab(it) })
             }
 
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier =
-                    Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = if (useRail) 24.dp else 96.dp),
-            )
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    beyondViewportPageCount = 1,
+                    key = { tabs[it].name },
+                ) { page ->
+                    when (tabs[page]) {
+                        DolbyTab.Home ->
+                            HomeScreen(
+                                state = state,
+                                scrollState = homeScroll,
+                                onToggle = dolbyViewModel::setDsOn,
+                                onProfile = dolbyViewModel::setProfile,
+                                onIeq = dolbyViewModel::setIeq,
+                                onDialogue = dolbyViewModel::setDialogue,
+                                onBass = dolbyViewModel::setBass,
+                                onVolumeLeveler = dolbyViewModel::setVolumeLeveler,
+                                onSpeakerVirtualizer = dolbyViewModel::setSpeakerVirtualizer,
+                                onHeadphoneVirtualizer = dolbyViewModel::setHeadphoneVirtualizer,
+                                onStereo = dolbyViewModel::setStereo,
+                                onOpenEqualizer = { selectTab(DolbyTab.Equalizer) },
+                                onReset = {
+                                    dolbyViewModel.resetProfile()
+                                    equalizerViewModel.reload()
+                                    scope.launch { snackbarHostState.showSnackbar(resetMessage) }
+                                },
+                                isRefreshing = false,
+                                onRefresh = dolbyViewModel::refresh,
+                            )
+                        DolbyTab.Equalizer ->
+                            EqualizerTab(
+                                viewModel = equalizerViewModel,
+                                profileName = state.profileName,
+                                enabled = state.enabled,
+                                scrollState = equalizerScroll,
+                            )
+                        DolbyTab.Advanced ->
+                            AdvancedScreen(
+                                state = state,
+                                scrollState = advancedScroll,
+                                onBassLevel = dolbyViewModel::setBassLevel,
+                                onBassCurve = dolbyViewModel::setBassCurve,
+                                onMidLevel = dolbyViewModel::setMidLevel,
+                                onTrebleLevel = dolbyViewModel::setTrebleLevel,
+                                onVolumeLevelerAmount = dolbyViewModel::setVolumeLevelerAmount,
+                                onIeqAmount = dolbyViewModel::setIeqAmount,
+                                onDialogueDucking = dolbyViewModel::setDialogueDucking,
+                                onVirtualBass = dolbyViewModel::setVirtualBass,
+                                onReverbSuppression = dolbyViewModel::setReverbSuppression,
+                                onReverbAmount = dolbyViewModel::setReverbAmount,
+                                onReset = {
+                                    dolbyViewModel.resetProfile()
+                                    equalizerViewModel.reload()
+                                    scope.launch { snackbarHostState.showSnackbar(resetMessage) }
+                                },
+                            )
+                    }
+                }
+
+                if (!useRail) {
+                    FloatingNavBar(
+                        selected = tab,
+                        expanded = navigationExpanded,
+                        onSelect = { selectTab(it) },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier =
+                        Modifier.align(Alignment.BottomCenter)
+                            .padding(bottom = if (useRail) 24.dp else 96.dp),
+                )
+            }
         }
     }
 }
@@ -231,12 +255,13 @@ fun DolbyApp(
 @Composable
 private fun FloatingNavBar(
     selected: DolbyTab,
+    expanded: Boolean,
     onSelect: (DolbyTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
     HorizontalFloatingToolbar(
-        expanded = true,
+        expanded = expanded,
         modifier =
             modifier
                 .navigationBarsPadding()
@@ -295,6 +320,7 @@ private fun NavToolbarItem(
     onClick: () -> Unit,
 ) {
     val label = stringResource(id = labelRes)
+    val motionScheme = MaterialTheme.motionScheme
     val container by
         animateColorAsState(
             targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
@@ -313,7 +339,7 @@ private fun NavToolbarItem(
     val iconScale by
         animateFloatAsState(
             targetValue = if (selected) 1f else 0.92f,
-            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+            animationSpec = motionScheme.fastSpatialSpec(),
             label = "nav_icon_scale",
         )
 
@@ -345,14 +371,14 @@ private fun NavToolbarItem(
             visible = selected,
             enter =
                 expandHorizontally(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = motionScheme.defaultSpatialSpec(),
                     expandFrom = Alignment.Start,
-                ) + fadeIn(animationSpec = tween(durationMillis = 120)),
+                ) + fadeIn(animationSpec = motionScheme.fastEffectsSpec()),
             exit =
                 shrinkHorizontally(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = motionScheme.defaultSpatialSpec(),
                     shrinkTowards = Alignment.Start,
-                ) + fadeOut(animationSpec = tween(durationMillis = 120)),
+                ) + fadeOut(animationSpec = motionScheme.fastEffectsSpec()),
         ) {
             Text(
                 text = label,
@@ -377,45 +403,55 @@ private fun NavGlyph(
     label: String,
     content: Color,
     iconScale: Float,
+    describeIcon: Boolean = true,
 ) {
     if (tab == DolbyTab.Equalizer) {
         AnimatedEqualizerIcon(
             color = content,
             modifier =
                 Modifier.semantics {
-                    if (!selected) contentDescription = label
+                    if (describeIcon && !selected) contentDescription = label
                 }.graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
                 },
         )
     } else {
-        val idle = rememberInfiniteTransition(label = "nav_idle")
-        val bob by
-            idle.animateFloat(
-                initialValue = 0f,
-                targetValue = -2.5f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "nav_bob",
-            )
-        val tilt by
-            idle.animateFloat(
-                initialValue = -4f,
-                targetValue = 4f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 2100, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "nav_tilt",
-            )
+        val bob: Float
+        val tilt: Float
+        if (rememberReducedMotion()) {
+            bob = 0f
+            tilt = 0f
+        } else {
+            val idle = rememberInfiniteTransition(label = "nav_idle")
+            val animatedBob by
+                idle.animateFloat(
+                    initialValue = 0f,
+                    targetValue = -2.5f,
+                    animationSpec =
+                        infiniteRepeatable(
+                            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+                            repeatMode = RepeatMode.Reverse,
+                        ),
+                    label = "nav_bob",
+                )
+            val animatedTilt by
+                idle.animateFloat(
+                    initialValue = -4f,
+                    targetValue = 4f,
+                    animationSpec =
+                        infiniteRepeatable(
+                            animation = tween(durationMillis = 2100, easing = LinearEasing),
+                            repeatMode = RepeatMode.Reverse,
+                        ),
+                    label = "nav_tilt",
+                )
+            bob = animatedBob
+            tilt = animatedTilt
+        }
         Icon(
             painter = painterResource(id = if (selected) filledIconRes else iconRes),
-            contentDescription = if (selected) null else label,
+            contentDescription = if (describeIcon && !selected) label else null,
             tint = content,
             modifier =
                 Modifier.size(21.dp)
@@ -431,133 +467,85 @@ private fun NavGlyph(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FloatingNavRail(
+private fun WideNavRail(
     selected: DolbyTab,
     onSelect: (DolbyTab) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val view = LocalView.current
-    VerticalFloatingToolbar(
-        expanded = true,
-        modifier = modifier,
-        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+    WideNavigationRail(
+        modifier = Modifier.fillMaxHeight(),
+        colors =
+            WideNavigationRailDefaults.colors().copy(
+                containerColor = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        arrangement = Arrangement.Center,
     ) {
-        Column(
-            modifier = Modifier.selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            NavRailItem(
-                tab = DolbyTab.Home,
-                labelRes = R.string.dolby_home,
-                iconRes = R.drawable.ic_home,
-                filledIconRes = R.drawable.ic_home_filled,
-                selected = selected == DolbyTab.Home,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onSelect(DolbyTab.Home)
-                },
-            )
-            NavRailItem(
-                tab = DolbyTab.Equalizer,
-                labelRes = R.string.dolby_equalizer,
-                iconRes = R.drawable.ic_equalizer,
-                filledIconRes = R.drawable.ic_equalizer_filled,
-                selected = selected == DolbyTab.Equalizer,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onSelect(DolbyTab.Equalizer)
-                },
-            )
-            NavRailItem(
-                tab = DolbyTab.Advanced,
-                labelRes = R.string.dolby_advanced,
-                iconRes = R.drawable.ic_advanced,
-                filledIconRes = R.drawable.ic_advanced,
-                selected = selected == DolbyTab.Advanced,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onSelect(DolbyTab.Advanced)
-                },
-            )
-        }
+        WideNavItem(
+            tab = DolbyTab.Home,
+            labelRes = R.string.dolby_home,
+            iconRes = R.drawable.ic_home,
+            filledIconRes = R.drawable.ic_home_filled,
+            selected = selected == DolbyTab.Home,
+            onSelect = onSelect,
+        )
+        WideNavItem(
+            tab = DolbyTab.Equalizer,
+            labelRes = R.string.dolby_equalizer,
+            iconRes = R.drawable.ic_equalizer,
+            filledIconRes = R.drawable.ic_equalizer_filled,
+            selected = selected == DolbyTab.Equalizer,
+            onSelect = onSelect,
+        )
+        WideNavItem(
+            tab = DolbyTab.Advanced,
+            labelRes = R.string.dolby_advanced,
+            iconRes = R.drawable.ic_advanced,
+            filledIconRes = R.drawable.ic_advanced,
+            selected = selected == DolbyTab.Advanced,
+            onSelect = onSelect,
+        )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NavRailItem(
+private fun WideNavItem(
     tab: DolbyTab,
     @StringRes labelRes: Int,
     @DrawableRes iconRes: Int,
     @DrawableRes filledIconRes: Int,
     selected: Boolean,
-    onClick: () -> Unit,
+    onSelect: (DolbyTab) -> Unit,
 ) {
+    val view = LocalView.current
     val label = stringResource(id = labelRes)
-    val container by
-        animateColorAsState(
-            targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-            label = "rail_item_container",
-        )
-    val content by
-        animateColorAsState(
-            targetValue =
-                if (selected) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                },
-            label = "rail_item_content",
-        )
-    val iconScale by
-        animateFloatAsState(
-            targetValue = if (selected) 1f else 0.92f,
-            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
-            label = "rail_icon_scale",
-        )
 
-    Column(
-        modifier =
-            Modifier.clip(RoundedCornerShape(22.dp))
-                .background(container)
-                .selectable(
-                    selected = selected,
-                    role = Role.Tab,
-                    onClick = onClick,
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        NavGlyph(
-            tab = tab,
-            iconRes = iconRes,
-            filledIconRes = filledIconRes,
-            selected = selected,
-            label = label,
-            content = content,
-            iconScale = iconScale,
-        )
-        AnimatedVisibility(
-            visible = selected,
-            enter =
-                expandVertically(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
-                ) + fadeIn(animationSpec = tween(durationMillis = 120)),
-            exit =
-                shrinkVertically(
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
-                ) + fadeOut(animationSpec = tween(durationMillis = 120)),
-        ) {
+    WideNavigationRailItem(
+        selected = selected,
+        onClick = {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            onSelect(tab)
+        },
+        icon = {
+            NavGlyph(
+                tab = tab,
+                iconRes = iconRes,
+                filledIconRes = filledIconRes,
+                selected = selected,
+                label = label,
+                content = LocalContentColor.current,
+                iconScale = 1f,
+                describeIcon = false,
+            )
+        },
+        label = {
             Text(
                 text = label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = content,
                 maxLines = 1,
                 softWrap = false,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.padding(top = 4.dp),
+                overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
+        },
+        railExpanded = false,
+    )
 }
