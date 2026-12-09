@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -48,12 +49,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
@@ -65,8 +64,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -131,6 +128,7 @@ import co.aospa.dolby.R
 import co.aospa.dolby.geq.data.BandGain
 import co.aospa.dolby.geq.data.BandMode
 import co.aospa.dolby.geq.data.Preset
+import co.aospa.dolby.ui.DolbyTopAppBar
 import co.aospa.dolby.ui.DolbyTooltip
 import co.aospa.dolby.ui.ExpressiveSlider
 import kotlin.math.abs
@@ -293,21 +291,26 @@ fun ModernEqualizerScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
-        ModernEqualizerContent(
-            presets = presets,
-            preset = preset,
-            bandMode = bandMode,
-            bandGains = bandGains,
-            enabled = enabled,
-            scrollState = scrollState,
-            viewMode = viewMode,
-            onViewModeChange = { viewMode = it },
-            onPresetSelected = viewModel::setPreset,
-            onBandGainChange = viewModel::setGain,
-            onBandModeChange = viewModel::setBandMode,
-            bottomPadding = bottomPadding,
-            modifier = Modifier.padding(paddingValues),
-        )
+        Box(
+            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            ModernEqualizerContent(
+                presets = presets,
+                preset = preset,
+                bandMode = bandMode,
+                bandGains = bandGains,
+                enabled = enabled,
+                scrollState = scrollState,
+                viewMode = viewMode,
+                onViewModeChange = { viewMode = it },
+                onPresetSelected = viewModel::setPreset,
+                onBandGainChange = viewModel::setGain,
+                onBandModeChange = viewModel::setBandMode,
+                bottomPadding = bottomPadding,
+                modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
+            )
+        }
     }
 
     if (showSaveDialog) {
@@ -525,7 +528,7 @@ private fun ModernEqualizerContent(
                 start = 20.dp,
                 top = 8.dp,
                 end = 20.dp,
-                bottom = 16.dp + bottomPadding,
+                bottom = bottomPadding,
             ).alpha(if (enabled) 1f else 0.38f),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -1155,7 +1158,7 @@ private fun BandTunerCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
                 BandAdjustButton(
                     label = stringResource(R.string.band_tuner_decrement),
@@ -1260,40 +1263,37 @@ private fun BandAdjustButton(
     modifier: Modifier = Modifier,
 ) {
     val haptic = rememberHapticFeedback()
-    val scope = rememberCoroutineScope()
     val interactionSource = remember { MutableInteractionSource() }
 
-    Surface(
+    Button(
+        onClick = {
+            haptic.tick()
+            onClick()
+        },
+        enabled = enabled,
         modifier =
-            modifier
-                .height(48.dp)
-                .expressivePress(interactionSource, enabled = enabled, scaleDown = 0.94f)
-                .clickable(enabled = enabled, role = Role.Button) {
-                    scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
-                    }
-                    onClick()
-                },
+            modifier.height(48.dp).expressivePress(
+                interactionSource = interactionSource,
+                enabled = enabled,
+                scaleDown = 0.94f,
+            ),
         shape = shape,
-        color =
-            if (enabled) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
-            },
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                disabledContainerColor =
+                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                disabledContentColor = MaterialTheme.colorScheme.outline,
+            ),
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        interactionSource = interactionSource,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color =
-                    if (enabled) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.outline
-                    },
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            maxLines = 1,
+        )
     }
 }
 

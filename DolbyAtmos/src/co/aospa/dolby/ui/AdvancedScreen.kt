@@ -19,22 +19,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -43,7 +36,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -95,190 +90,198 @@ fun AdvancedScreen(
     val curveLabel =
         if (curveIndex >= 0) curveEntries[curveIndex] else stringResource(R.string.dolby_unknown)
 
-    Box(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
-        ) {
-            AdvancedHeader(onReset = { showReset = true }, enabled = state.enabled)
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    Scaffold(
+        modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            DolbyTopAppBar(
+                title = stringResource(R.string.dolby_advanced),
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    AdvancedActions(onReset = { showReset = true }, enabled = state.enabled)
+                },
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             Column(
                 modifier =
-                    Modifier.weight(1f)
-                        .fillMaxSize()
+                    Modifier.fillMaxHeight()
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
                         .verticalScroll(scrollState)
                         .padding(horizontal = 20.dp)
                         .padding(bottom = 104.dp),
             ) {
-                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
-                        SectionLabel(
-                            title = stringResource(id = R.string.dolby_section_tone),
-                            meta = state.profileName,
+                Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                    SectionLabel(
+                        title = stringResource(id = R.string.dolby_section_tone),
+                        meta = state.profileName,
+                    )
+                    SettingsGroup {
+                        SwitchRow(
+                            icon = R.drawable.ic_bass,
+                            title = stringResource(id = R.string.dolby_bass),
+                            subtitle = stringResource(id = R.string.dolby_bass_summary),
+                            checked = state.bassLevel > 0,
+                            enabled = state.enabled,
+                            onCheckedChange = { enabled ->
+                                onBassLevel(if (enabled) BASS_DEFAULT else 0)
+                            },
                         )
-                        SettingsGroup {
-                            SwitchRow(
-                                icon = R.drawable.ic_bass,
-                                title = stringResource(id = R.string.dolby_bass),
-                                subtitle = stringResource(id = R.string.dolby_bass_summary),
-                                checked = state.bassLevel > 0,
-                                enabled = state.enabled,
-                                onCheckedChange = { enabled ->
-                                    onBassLevel(if (enabled) BASS_DEFAULT else 0)
-                                },
-                            )
-                            AnimatedVisibility(
-                                visible = state.bassLevel > 0,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                Column {
-                                    AdvancedSliderRow(
-                                        title = stringResource(id = R.string.dolby_bass_level),
-                                        value = state.bassLevel,
-                                        valueRange = 0..100,
-                                        steps = 19,
-                                        enabled = state.enabled,
-                                        onValueChange = onBassLevel,
-                                    )
-                                    ActionRow(
-                                        icon = R.drawable.ic_eq_curve,
-                                        title = stringResource(id = R.string.dolby_bass_curve),
-                                        subtitle = curveLabel,
-                                        enabled = state.enabled,
-                                        onClick = { showCurve = true },
-                                        trailing = {
-                                            ValuePill(text = curveLabel)
-                                            Chevron()
-                                        },
-                                    )
-                                }
-                            }
-
-                            SwitchRow(
-                                icon = R.drawable.ic_dialogue,
-                                title = stringResource(id = R.string.dolby_mid),
-                                subtitle = stringResource(id = R.string.dolby_mid_summary),
-                                checked = state.midLevel > 0,
-                                enabled = state.enabled,
-                                onCheckedChange = { enabled ->
-                                    onMidLevel(if (enabled) MID_DEFAULT else 0)
-                                },
-                            )
-                            AnimatedVisibility(
-                                visible = state.midLevel > 0,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
+                        AnimatedVisibility(
+                            visible = state.bassLevel > 0,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            Column {
                                 AdvancedSliderRow(
-                                    title = stringResource(id = R.string.dolby_mid_level),
-                                    value = state.midLevel,
+                                    title = stringResource(id = R.string.dolby_bass_level),
+                                    value = state.bassLevel,
                                     valueRange = 0..100,
                                     steps = 19,
                                     enabled = state.enabled,
-                                    onValueChange = onMidLevel,
+                                    onValueChange = onBassLevel,
                                 )
-                            }
-
-                            SwitchRow(
-                                icon = R.drawable.ic_eq_curve,
-                                title = stringResource(id = R.string.dolby_treble),
-                                subtitle = stringResource(id = R.string.dolby_treble_summary),
-                                checked = state.trebleLevel > 0,
-                                enabled = state.enabled,
-                                onCheckedChange = { enabled ->
-                                    onTrebleLevel(if (enabled) TREBLE_DEFAULT else 0)
-                                },
-                            )
-                            AnimatedVisibility(
-                                visible = state.trebleLevel > 0,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                AdvancedSliderRow(
-                                    title = stringResource(id = R.string.dolby_treble_level),
-                                    value = state.trebleLevel,
-                                    valueRange = 0..100,
-                                    steps = 19,
+                                ActionRow(
+                                    icon = R.drawable.ic_eq_curve,
+                                    title = stringResource(id = R.string.dolby_bass_curve),
+                                    subtitle = curveLabel,
                                     enabled = state.enabled,
-                                    onValueChange = onTrebleLevel,
+                                    onClick = { showCurve = true },
+                                    trailing = {
+                                        ValuePill(text = curveLabel)
+                                        Chevron()
+                                    },
                                 )
                             }
                         }
 
-                        SectionLabel(
-                            title = stringResource(id = R.string.dolby_section_advanced),
-                            meta = state.profileName,
+                        SwitchRow(
+                            icon = R.drawable.ic_dialogue,
+                            title = stringResource(id = R.string.dolby_mid),
+                            subtitle = stringResource(id = R.string.dolby_mid_summary),
+                            checked = state.midLevel > 0,
+                            enabled = state.enabled,
+                            onCheckedChange = { enabled ->
+                                onMidLevel(if (enabled) MID_DEFAULT else 0)
+                            },
                         )
-                        SettingsGroup {
+                        AnimatedVisibility(
+                            visible = state.midLevel > 0,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
                             AdvancedSliderRow(
-                                title = stringResource(id = R.string.dolby_volume_leveler_amount),
-                                subtitle =
-                                    stringResource(id = R.string.dolby_volume_leveler_amount_summary),
-                                value = state.volumeLevelerAmount,
-                                valueRange = 0..10,
-                                steps = 9,
-                                enabled = state.enabled && state.volumeLeveler,
-                                onValueChange = onVolumeLevelerAmount,
-                            )
-                            AdvancedSliderRow(
-                                title = stringResource(id = R.string.dolby_ieq_amount),
-                                subtitle = stringResource(id = R.string.dolby_ieq_amount_summary),
-                                value = state.ieqAmount,
-                                valueRange = 0..16,
-                                steps = 15,
-                                enabled = state.enabled && state.ieq > 0,
-                                onValueChange = onIeqAmount,
-                            )
-                            AdvancedSliderRow(
-                                title = stringResource(id = R.string.dolby_dialogue_ducking),
-                                subtitle =
-                                    stringResource(id = R.string.dolby_dialogue_ducking_summary),
-                                value = state.dialogueDucking,
-                                valueRange = 0..16,
-                                steps = 15,
-                                enabled = state.enabled && state.dialogue > 0,
-                                onValueChange = onDialogueDucking,
-                            )
-                            SwitchRow(
-                                icon = R.drawable.ic_bass,
-                                title = stringResource(id = R.string.dolby_virtual_bass),
-                                subtitle = stringResource(id = R.string.dolby_virtual_bass_summary),
-                                checked = state.virtualBass,
+                                title = stringResource(id = R.string.dolby_mid_level),
+                                value = state.midLevel,
+                                valueRange = 0..100,
+                                steps = 19,
                                 enabled = state.enabled,
-                                onCheckedChange = onVirtualBass,
+                                onValueChange = onMidLevel,
                             )
-                            SwitchRow(
-                                icon = R.drawable.ic_volume_leveler,
-                                title = stringResource(id = R.string.dolby_reverb_suppression),
-                                subtitle =
-                                    stringResource(id = R.string.dolby_reverb_suppression_summary),
-                                checked = state.reverbSuppression,
+                        }
+
+                        SwitchRow(
+                            icon = R.drawable.ic_eq_curve,
+                            title = stringResource(id = R.string.dolby_treble),
+                            subtitle = stringResource(id = R.string.dolby_treble_summary),
+                            checked = state.trebleLevel > 0,
+                            enabled = state.enabled,
+                            onCheckedChange = { enabled ->
+                                onTrebleLevel(if (enabled) TREBLE_DEFAULT else 0)
+                            },
+                        )
+                        AnimatedVisibility(
+                            visible = state.trebleLevel > 0,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            AdvancedSliderRow(
+                                title = stringResource(id = R.string.dolby_treble_level),
+                                value = state.trebleLevel,
+                                valueRange = 0..100,
+                                steps = 19,
                                 enabled = state.enabled,
-                                onCheckedChange = onReverbSuppression,
+                                onValueChange = onTrebleLevel,
                             )
-                            AnimatedVisibility(
-                                visible = state.reverbSuppression,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                AdvancedSliderRow(
-                                    title = stringResource(id = R.string.dolby_reverb_amount),
-                                    subtitle =
-                                        stringResource(id = R.string.dolby_reverb_amount_summary),
-                                    value = state.reverbAmount,
-                                    valueRange = 0..9,
-                                    steps = 8,
-                                    enabled = state.enabled,
-                                    onValueChange = onReverbAmount,
-                                )
-                            }
+                        }
+                    }
+
+                    SectionLabel(
+                        title = stringResource(id = R.string.dolby_section_advanced),
+                        meta = state.profileName,
+                    )
+                    SettingsGroup {
+                        AdvancedSliderRow(
+                            title = stringResource(id = R.string.dolby_volume_leveler_amount),
+                            subtitle =
+                                stringResource(id = R.string.dolby_volume_leveler_amount_summary),
+                            value = state.volumeLevelerAmount,
+                            valueRange = 0..10,
+                            steps = 9,
+                            enabled = state.enabled && state.volumeLeveler,
+                            onValueChange = onVolumeLevelerAmount,
+                        )
+                        AdvancedSliderRow(
+                            title = stringResource(id = R.string.dolby_ieq_amount),
+                            subtitle = stringResource(id = R.string.dolby_ieq_amount_summary),
+                            value = state.ieqAmount,
+                            valueRange = 0..16,
+                            steps = 15,
+                            enabled = state.enabled && state.ieq > 0,
+                            onValueChange = onIeqAmount,
+                        )
+                        AdvancedSliderRow(
+                            title = stringResource(id = R.string.dolby_dialogue_ducking),
+                            subtitle = stringResource(id = R.string.dolby_dialogue_ducking_summary),
+                            value = state.dialogueDucking,
+                            valueRange = 0..16,
+                            steps = 15,
+                            enabled = state.enabled && state.dialogue > 0,
+                            onValueChange = onDialogueDucking,
+                        )
+                        SwitchRow(
+                            icon = R.drawable.ic_bass,
+                            title = stringResource(id = R.string.dolby_virtual_bass),
+                            subtitle = stringResource(id = R.string.dolby_virtual_bass_summary),
+                            checked = state.virtualBass,
+                            enabled = state.enabled,
+                            onCheckedChange = onVirtualBass,
+                        )
+                        SwitchRow(
+                            icon = R.drawable.ic_volume_leveler,
+                            title = stringResource(id = R.string.dolby_reverb_suppression),
+                            subtitle = stringResource(id = R.string.dolby_reverb_suppression_summary),
+                            checked = state.reverbSuppression,
+                            enabled = state.enabled,
+                            onCheckedChange = onReverbSuppression,
+                        )
+                        AnimatedVisibility(
+                            visible = state.reverbSuppression,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            AdvancedSliderRow(
+                                title = stringResource(id = R.string.dolby_reverb_amount),
+                                subtitle = stringResource(id = R.string.dolby_reverb_amount_summary),
+                                value = state.reverbAmount,
+                                valueRange = 0..9,
+                                steps = 8,
+                                enabled = state.enabled,
+                                onValueChange = onReverbAmount,
+                            )
                         }
                     }
                 }
             }
         }
+    }
 
     if (showReset) {
         ResetDialog(
@@ -303,45 +306,30 @@ fun AdvancedScreen(
 }
 
 @Composable
-private fun AdvancedHeader(onReset: () -> Unit, enabled: Boolean) {
+private fun AdvancedActions(onReset: () -> Unit, enabled: Boolean) {
     var menuExpanded by remember { mutableStateOf(false) }
 
-    Row(
-        modifier =
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(id = R.string.dolby_advanced),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (-0.5).sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Box {
-            DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(id = R.string.dolby_more_options),
-                    )
-                }
-            }
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(id = R.string.dolby_reset_profile)) },
-                    enabled = enabled,
-                    onClick = {
-                        menuExpanded = false
-                        onReset()
-                    },
+    Box {
+        DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
+            IconButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(id = R.string.dolby_more_options),
                 )
             }
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(id = R.string.dolby_reset_profile)) },
+                enabled = enabled,
+                onClick = {
+                    menuExpanded = false
+                    onReset()
+                },
+            )
         }
     }
 }

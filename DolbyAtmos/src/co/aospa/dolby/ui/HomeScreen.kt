@@ -19,17 +19,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -37,10 +35,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -56,6 +52,7 @@ import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,10 +61,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -79,15 +80,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -142,23 +139,33 @@ fun HomeScreen(
             )
         }
 
-    Box(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
-        ) {
-            HomeHeader(
-                onOpenEqualizer = onOpenEqualizer,
-                onReset = { showReset = true },
-                enabled = state.enabled,
-            )
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    Scaffold(
+        modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            DolbyTopAppBar(
+                title = stringResource(R.string.dolby_title),
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    HomeActions(
+                        onOpenEqualizer = onOpenEqualizer,
+                        onReset = { showReset = true },
+                        enabled = state.enabled,
+                    )
+                },
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
             ) {
                 Column(
                     modifier =
@@ -237,57 +244,42 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeader(
+private fun HomeActions(
     onOpenEqualizer: () -> Unit,
     onReset: () -> Unit,
     enabled: Boolean,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
-    Row(
-        modifier =
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(id = R.string.dolby_title),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (-0.5).sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Box {
-            DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(id = R.string.dolby_more_options),
-                    )
-                }
-            }
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(id = R.string.dolby_preset)) },
-                    enabled = enabled,
-                    onClick = {
-                        menuExpanded = false
-                        onOpenEqualizer()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(id = R.string.dolby_reset_profile)) },
-                    enabled = enabled,
-                    onClick = {
-                        menuExpanded = false
-                        onReset()
-                    },
+    Box {
+        DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
+            IconButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(id = R.string.dolby_more_options),
                 )
             }
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(id = R.string.dolby_preset)) },
+                enabled = enabled,
+                onClick = {
+                    menuExpanded = false
+                    onOpenEqualizer()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(id = R.string.dolby_reset_profile)) },
+                enabled = enabled,
+                onClick = {
+                    menuExpanded = false
+                    onReset()
+                },
+            )
         }
     }
 }
@@ -379,6 +371,7 @@ private fun SoundCard(
 @Composable
 private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val view = LocalView.current
 
     Column(Modifier.fillMaxWidth().background(colors.surfaceContainer)) {
         Row(
@@ -407,85 +400,56 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
             }
         }
 
-        val selectedIndex = IEQ_OPTIONS.indexOfFirst { it.value == state.ieq }.coerceAtLeast(0)
-        val animatedIndex by
-            animateFloatAsState(
-                targetValue = selectedIndex.toFloat(),
-                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                label = "ieq_selection",
-            )
-
-        Box(
+        Row(
             modifier =
                 Modifier.fillMaxWidth()
                     .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
                     .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
-            Row(
-                modifier =
-                    Modifier.fillMaxWidth()
-                        .drawBehind {
-                            val gap = 7.dp.toPx()
-                            val cellWidth =
-                                (size.width - gap * (IEQ_OPTIONS.size - 1)) / IEQ_OPTIONS.size
-                            drawRoundRect(
-                                color = colors.primaryContainer,
-                                topLeft = Offset((cellWidth + gap) * animatedIndex, 0f),
-                                size = Size(cellWidth, size.height),
-                                cornerRadius = CornerRadius(16.dp.toPx()),
-                            )
-                        },
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                IEQ_OPTIONS.forEach { option ->
-                    val selected = state.ieq == option.value
-                    val iconScale by
-                        animateFloatAsState(
-                            targetValue = if (selected) 1.08f else 1f,
-                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                            label = "ieq_icon_scale",
-                        )
-                    Surface(
-                        modifier =
-                            Modifier.weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .selectable(
-                                    selected = selected,
-                                    enabled = state.enabled,
-                                    role = Role.RadioButton,
-                                    onClick = { onIeq(option.value) },
-                                ),
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) Color.Transparent else colors.surface,
-                        contentColor =
-                            if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                        border =
-                            if (selected) {
-                                BorderStroke(1.dp, colors.primary.copy(alpha = 0.34f))
-                            } else null,
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                painter = painterResource(id = option.iconRes),
-                                contentDescription = null,
-                                tint = if (selected) colors.primary else colors.onSurfaceVariant,
-                                modifier =
-                                    Modifier.size(26.dp).graphicsLayer {
-                                        scaleX = iconScale
-                                        scaleY = iconScale
-                                    },
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = stringResource(id = option.labelRes),
-                                fontSize = 9.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                            )
+            IEQ_OPTIONS.forEachIndexed { index, option ->
+                val selected = state.ieq == option.value
+                ToggleButton(
+                    checked = selected,
+                    enabled = state.enabled,
+                    onCheckedChange = { checked ->
+                        if (checked && !selected) {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onIeq(option.value)
                         }
+                    },
+                    modifier = Modifier.weight(1f).height(72.dp),
+                    shapes =
+                        when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            IEQ_OPTIONS.lastIndex ->
+                                ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                    colors =
+                        ToggleButtonDefaults.toggleButtonColors(
+                            containerColor = colors.surface,
+                            contentColor = colors.onSurfaceVariant,
+                            checkedContainerColor = colors.primaryContainer,
+                            checkedContentColor = colors.onPrimaryContainer,
+                        ),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            painter = painterResource(id = option.iconRes),
+                            contentDescription = null,
+                            tint = if (selected) colors.primary else colors.onSurfaceVariant,
+                            modifier = Modifier.size(26.dp),
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = stringResource(id = option.labelRes),
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
