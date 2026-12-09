@@ -49,5 +49,10 @@ fun DolbyTheme(content: @Composable () -> Unit) {
     // Dynamic color already hands us the same tonal palette the rest of the ROM uses, so the
     // scheme is used as-is. The screens carry their own container roles instead of an app-wide
     // tonal lift, which would drift away from Settings.
-    MaterialTheme(colorScheme = base, shapes = DolbyShapes, content = content)
+    MaterialTheme(
+        colorScheme = base,
+        shapes = DolbyShapes,
+        typography = rememberDolbyTypography(),
+        content = content,
+    )
 }
