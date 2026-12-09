@@ -120,6 +120,12 @@
     <string name="dolby_profile_spatial">Spatial</string>
     <string name="dolby_bass_enhancer_summary">Adds weight to low frequencies</string>
     <string name="dolby_dialogue_enhancer_summary">Lifts voices over the mix</string>
+    <string name="dolby_dialogue_level_off_summary">Leave dialogue at its original level</string>
+    <string name="dolby_dialogue_level_low_summary">A subtle lift for quiet speech</string>
+    <string name="dolby_dialogue_level_medium_summary">Balanced voice clarity for everyday listening</string>
+    <string name="dolby_dialogue_level_high_summary">Stronger speech presence in busy mixes</string>
+    <string name="dolby_dialogue_level_max_summary">Maximum dialogue emphasis</string>
+    <string name="dolby_current_choice">Current: %1$s</string>
     <string name="dolby_volume_leveler_summary">Evens out quiet and loud scenes</string>
     <string name="dolby_spk_virtualizer_summary">Widens the built-in speakers</string>
     <string name="dolby_hp_virtualizer_summary">Spatial audio for headphones</string>
@@ -163,6 +169,9 @@
     <string name="dolby_bass_curve_balanced">Balanced</string>
     <string name="dolby_bass_curve_sub_boost">Sub boost</string>
     <string name="dolby_bass_curve_punch">Punch</string>
+    <string name="dolby_bass_curve_balanced_summary">Even low-end weight without exaggeration</string>
+    <string name="dolby_bass_curve_sub_boost_summary">Emphasizes deep sub-bass frequencies</string>
+    <string name="dolby_bass_curve_punch_summary">Adds a tighter, more immediate bass impact</string>
     <string name="dolby_bass_summary">Low-frequency shelf, layered over the equalizer</string>
     <string name="dolby_mid_summary">Lifts vocals and instruments in the middle range</string>
     <string name="dolby_treble_summary">Adds air and detail to the high end</string>

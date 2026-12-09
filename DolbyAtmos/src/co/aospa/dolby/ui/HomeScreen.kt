@@ -48,9 +48,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
@@ -58,6 +60,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -71,6 +74,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -361,6 +365,15 @@ private fun SoundCard(
         ChoiceDialog(
             title = stringResource(id = R.string.dolby_dialogue_enhancer),
             entries = dialogueEntries.toList(),
+            descriptions =
+                listOf(
+                    stringResource(R.string.dolby_dialogue_level_off_summary),
+                    stringResource(R.string.dolby_dialogue_level_low_summary),
+                    stringResource(R.string.dolby_dialogue_level_medium_summary),
+                    stringResource(R.string.dolby_dialogue_level_high_summary),
+                    stringResource(R.string.dolby_dialogue_level_max_summary),
+                ),
+            iconRes = R.drawable.ic_dialogue,
             selectedIndex = dialogueIndex,
             onSelect = { index -> onDialogue(dialogueValues[index]) },
             onDismiss = { showDialogue = false },
@@ -512,47 +525,115 @@ internal fun ChoiceDialog(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
+    descriptions: List<String> = emptyList(),
+    @DrawableRes iconRes: Int? = null,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val colors = MaterialTheme.colorScheme
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = colors.surfaceContainerLow,
     ) {
         Column(
             modifier =
                 Modifier.fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            Column(Modifier.fillMaxWidth().selectableGroup()) {
-                entries.forEachIndexed { index, label ->
-                    Row(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .selectable(
-                                    selected = index == selectedIndex,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        onSelect(index)
-                                        onDismiss()
-                                    },
-                                )
-                                .padding(horizontal = 8.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (iconRes != null) {
+                    Surface(
+                        modifier = Modifier.size(48.dp),
+                        shape = MaterialShapes.Cookie9Sided.toShape(),
+                        color = colors.primaryContainer,
+                        contentColor = colors.onPrimaryContainer,
                     ) {
-                        RadioButton(
-                            selected = index == selectedIndex,
-                            onClick = null,
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(iconRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
+                }
+                Column {
+                    Text(text = title, style = MaterialTheme.typography.titleLargeEmphasized)
+                    entries.getOrNull(selectedIndex)?.let { selected ->
+                        Text(
+                            text = stringResource(R.string.dolby_current_choice, selected),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Text(text = label, fontSize = 15.sp)
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                entries.forEachIndexed { index, label ->
+                    val selected = index == selectedIndex
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color =
+                            if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+                        contentColor =
+                            if (selected) colors.onPrimaryContainer else colors.onSurface,
+                    ) {
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            onSelect(index)
+                                            onDismiss()
+                                        },
+                                    )
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = label,
+                                    style =
+                                        if (selected) {
+                                            MaterialTheme.typography.titleSmallEmphasized
+                                        } else {
+                                            MaterialTheme.typography.titleSmall
+                                        },
+                                )
+                                descriptions.getOrNull(index)?.let { description ->
+                                    Text(
+                                        text = description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color =
+                                            if (selected) {
+                                                colors.onPrimaryContainer.copy(alpha = 0.8f)
+                                            } else {
+                                                colors.onSurfaceVariant
+                                            },
+                                    )
+                                }
+                            }
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -885,23 +966,55 @@ internal fun ResetDialog(profileName: String, onConfirm: () -> Unit, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
-            Icon(
-                painter = painterResource(id = R.drawable.reset_settings_24px),
-                contentDescription = null,
-                tint = colors.error,
+            Surface(
+                modifier = Modifier.size(60.dp),
+                shape = MaterialShapes.Cookie9Sided.toShape(),
+                color = colors.errorContainer,
+                contentColor = colors.onErrorContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.reset_settings_24px),
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(id = R.string.dolby_reset_profile_title, profileName),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
             )
         },
-        title = { Text(stringResource(id = R.string.dolby_reset_profile_title, profileName)) },
-        text = { Text(stringResource(id = R.string.dolby_reset_profile_message)) },
+        text = {
+            Text(
+                text = stringResource(id = R.string.dolby_reset_profile_message),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(text = stringResource(id = R.string.dolby_reset), color = colors.error)
+            Button(
+                onClick = onConfirm,
+                shape = CircleShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = colors.error,
+                        contentColor = colors.onError,
+                    ),
+            ) {
+                Text(
+                    text = stringResource(id = R.string.dolby_reset),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shape = CircleShape) {
                 Text(text = stringResource(id = android.R.string.cancel))
             }
         },
+        containerColor = colors.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.extraLarge,
     )
 }

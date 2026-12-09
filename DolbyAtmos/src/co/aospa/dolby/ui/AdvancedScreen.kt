@@ -298,6 +298,13 @@ fun AdvancedScreen(
         ChoiceDialog(
             title = stringResource(id = R.string.dolby_bass_curve),
             entries = curveEntries.toList(),
+            descriptions =
+                listOf(
+                    stringResource(R.string.dolby_bass_curve_balanced_summary),
+                    stringResource(R.string.dolby_bass_curve_sub_boost_summary),
+                    stringResource(R.string.dolby_bass_curve_punch_summary),
+                ),
+            iconRes = R.drawable.ic_bass,
             selectedIndex = curveIndex,
             onSelect = { index -> onBassCurve(curveValues[index]) },
             onDismiss = { showCurve = false },
