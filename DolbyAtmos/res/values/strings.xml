@@ -17,6 +17,7 @@
     <string name="dolby_high">High</string>
     <string name="dolby_max">Max</string>
     <string name="dolby_unknown">Unknown</string>
+    <string name="dolby_retry">Retry</string>
     <string name="dolby_on_with_profile">On (%1$s)</string>
     <string name="dolby_category_settings">Settings</string>
     <string name="dolby_bass_enhancer">Bass enhancer</string>
