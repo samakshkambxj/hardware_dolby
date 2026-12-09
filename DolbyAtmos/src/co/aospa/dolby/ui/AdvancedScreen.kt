@@ -54,7 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
 import kotlin.math.roundToInt
 
@@ -371,7 +370,7 @@ private fun AdvancedSliderRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 14.5.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -379,7 +378,7 @@ private fun AdvancedSliderRow(
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
-                        fontSize = 11.5.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

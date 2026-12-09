@@ -81,7 +81,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
 import co.aospa.dolby.geq.ui.EqualizerTab
 import co.aospa.dolby.geq.ui.EqualizerViewModel
@@ -391,7 +390,7 @@ private fun NavToolbarItem(
         ) {
             Text(
                 text = label,
-                fontSize = 12.5.sp,
+                style = MaterialTheme.typography.labelMediumEmphasized,
                 fontWeight = FontWeight.SemiBold,
                 color = content,
                 maxLines = 1,

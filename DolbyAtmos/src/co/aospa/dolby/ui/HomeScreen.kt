@@ -98,7 +98,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import co.aospa.dolby.R
 import kotlin.math.roundToInt
 
@@ -408,12 +407,12 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(id = R.string.dolby_ieq),
-                    fontSize = 14.5.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                 )
                 Text(
                     text = label,
-                    fontSize = 11.5.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -466,7 +465,7 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = stringResource(id = option.labelRes),
-                            fontSize = 9.5.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -697,14 +696,14 @@ private fun StrengthRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(id = R.string.dolby_hp_virtualizer_strength),
-                    fontSize = 14.5.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(id = R.string.dolby_hp_virtualizer_strength_summary),
-                    fontSize = 11.5.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -766,14 +765,14 @@ internal fun SwitchRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 14.5.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
-                fontSize = 11.5.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -809,14 +808,14 @@ internal fun ActionRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 14.5.sp,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
-                fontSize = 11.5.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -877,7 +876,7 @@ internal fun ValuePill(text: String) {
             Text(
                 text = value,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                fontSize = 11.5.sp,
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
@@ -938,7 +937,7 @@ internal fun ResetButton(enabled: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Text(
             text = stringResource(id = R.string.dolby_reset_profile),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -953,13 +952,13 @@ internal fun SectionLabel(title: String, meta: String) {
     ) {
         Text(
             text = title,
-            fontSize = 13.5.sp,
+            style = MaterialTheme.typography.titleSmallEmphasized,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = meta,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
