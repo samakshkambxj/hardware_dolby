@@ -288,7 +288,7 @@ private fun ProfileCard(
                             .scale(iconScale),
                     shape =
                         if (isSelected) {
-                            rememberMorphingShape(
+                            rememberCyclingMorphingShape(
                                 durationMillis = 1400,
                                 variant = shapeVariant,
                             )

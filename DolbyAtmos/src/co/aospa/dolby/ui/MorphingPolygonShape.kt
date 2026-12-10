@@ -15,11 +15,13 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Matrix
@@ -52,6 +54,19 @@ private val EXPRESSIVE_MORPHS =
         ExpressiveMorph(MaterialShapes.Square, MaterialShapes.Cookie4Sided),
     )
 
+/** Provided per destination so off-screen pages can advance their shapes without animating them. */
+val LocalDolbyPageVisibility = staticCompositionLocalOf { true }
+
+private val visibilityShapeIndices = mutableMapOf<Int, Int>()
+
+private fun normalizeShapeVariant(variant: Int): Int =
+    ((variant % EXPRESSIVE_MORPHS.size) + EXPRESSIVE_MORPHS.size) % EXPRESSIVE_MORPHS.size
+
+private fun advanceShapeVariant(variant: Int) {
+    val current = visibilityShapeIndices[variant] ?: normalizeShapeVariant(variant)
+    visibilityShapeIndices[variant] = (current + 1) % EXPRESSIVE_MORPHS.size
+}
+
 /** A Material 3 Expressive [Morph] rendered at a specific animation [progress]. */
 class MorphingPolygonShape(
     private val morph: Morph,
@@ -69,12 +84,7 @@ class MorphingPolygonShape(
     }
 }
 
-/**
- * Remembers a one-shot morph between two real M3E polygons.
- *
- * [variant] selects the target shape. The legacy [sides] argument maps to the equivalent Cookie
- * shape where possible; arbitrary values select variants cyclically.
- */
+/** Remembers a one-shot entrance morph between two real M3E polygons. */
 @Composable
 fun rememberMorphingShape(
     sides: Int = 9,
@@ -91,10 +101,7 @@ fun rememberMorphingShape(
                 12 -> 0
                 else -> sides
             }
-    val index =
-        ((requested % EXPRESSIVE_MORPHS.size) + EXPRESSIVE_MORPHS.size) %
-            EXPRESSIVE_MORPHS.size
-    val definition = EXPRESSIVE_MORPHS[index]
+    val definition = EXPRESSIVE_MORPHS[normalizeShapeVariant(requested)]
     val morph = remember(definition) { Morph(definition.start, definition.end) }
 
     if (rememberReducedMotion()) {
@@ -113,35 +120,30 @@ fun rememberMorphingShape(
 }
 
 /**
- * Cycles through every M3E shape, starting at a feature-specific offset. Reduced-motion users get
- * the first shape as a static outline instead of a continuous sequence.
+ * Keeps one shape while its owner is visible. The next shape is selected only after the owner is
+ * toggled off, removed, or its page becomes hidden, so there is no continuous on-screen cycling.
  */
 @Composable
 fun rememberCyclingMorphingShape(
     variant: Int,
     durationMillis: Int = 2200,
+    visible: Boolean = LocalDolbyPageVisibility.current,
 ): Shape {
-    val initialIndex =
-        ((variant % EXPRESSIVE_MORPHS.size) + EXPRESSIVE_MORPHS.size) %
-            EXPRESSIVE_MORPHS.size
-    var currentIndex by remember { mutableIntStateOf(initialIndex) }
-    val nextIndex = (currentIndex + 1) % EXPRESSIVE_MORPHS.size
-    val current = EXPRESSIVE_MORPHS[currentIndex]
-    val next = EXPRESSIVE_MORPHS[nextIndex]
-    val morph = remember(current, next) { Morph(current.end, next.end) }
+    var wasVisible by remember(variant) { mutableStateOf(visible) }
 
-    if (rememberReducedMotion()) {
-        return MorphingPolygonShape(morph = morph, progress = 0f)
+    LaunchedEffect(variant, visible) {
+        if (wasVisible && !visible) advanceShapeVariant(variant)
+        wasVisible = visible
+    }
+    DisposableEffect(variant) {
+        onDispose {
+            if (wasVisible) advanceShapeVariant(variant)
+        }
     }
 
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(currentIndex, durationMillis) {
-        progress.snapTo(0f)
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
-        )
-        currentIndex = nextIndex
-    }
-    return MorphingPolygonShape(morph = morph, progress = progress.value)
+    val selectedVariant = visibilityShapeIndices[variant] ?: normalizeShapeVariant(variant)
+    return rememberMorphingShape(
+        durationMillis = durationMillis,
+        variant = selectedVariant,
+    )
 }

@@ -250,7 +250,7 @@ internal fun DolbyMainCard(
                 Surface(
                     shape =
                         if (enabled) {
-                            rememberMorphingShape(durationMillis = 1400, variant = 0)
+                            rememberCyclingMorphingShape(durationMillis = 1400, variant = 0)
                         } else {
                             RoundedCornerShape(24.dp)
                         },

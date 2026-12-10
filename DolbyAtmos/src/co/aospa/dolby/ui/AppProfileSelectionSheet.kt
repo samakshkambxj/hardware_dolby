@@ -157,7 +157,7 @@ private fun ProfileSelectionTile(
                     modifier = Modifier.size(48.dp),
                     shape =
                         if (selected) {
-                            rememberMorphingShape(
+                            rememberCyclingMorphingShape(
                                 durationMillis = 650,
                                 variant = option.shapeVariant,
                             )

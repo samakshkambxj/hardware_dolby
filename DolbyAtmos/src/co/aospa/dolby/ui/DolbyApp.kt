@@ -57,6 +57,7 @@ import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -181,7 +182,10 @@ fun DolbyApp(
                     beyondViewportPageCount = 1,
                     key = { tabs[it].name },
                 ) { page ->
-                    when (tabs[page]) {
+                    CompositionLocalProvider(
+                        LocalDolbyPageVisibility provides (tab == tabs[page])
+                    ) {
+                        when (tabs[page]) {
                         DolbyTab.Home ->
                             HomeScreen(
                                 state = state,
@@ -236,6 +240,7 @@ fun DolbyApp(
                                     scope.launch { snackbarHostState.showSnackbar(resetMessage) }
                                 },
                             )
+                        }
                     }
                 }
 
