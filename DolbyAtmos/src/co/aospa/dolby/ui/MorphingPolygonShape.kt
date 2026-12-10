@@ -16,7 +16,10 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Matrix
@@ -39,14 +42,11 @@ private val EXPRESSIVE_MORPHS =
         ExpressiveMorph(MaterialShapes.Square, MaterialShapes.Cookie6Sided),
         ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.SoftBurst),
         ExpressiveMorph(MaterialShapes.Diamond, MaterialShapes.Gem),
-        ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.Cookie12Sided),
         ExpressiveMorph(MaterialShapes.Triangle, MaterialShapes.Sunny),
         ExpressiveMorph(MaterialShapes.Square, MaterialShapes.PuffyDiamond),
         ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.Flower),
-        ExpressiveMorph(MaterialShapes.Oval, MaterialShapes.Heart),
         ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.Cookie7Sided),
         ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.SoftBoom),
-        ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.Burst),
         ExpressiveMorph(MaterialShapes.Oval, MaterialShapes.Bun),
         ExpressiveMorph(MaterialShapes.Circle, MaterialShapes.Ghostish),
         ExpressiveMorph(MaterialShapes.Square, MaterialShapes.Cookie4Sided),
@@ -84,11 +84,11 @@ fun rememberMorphingShape(
     val requested =
         variant
             ?: when (sides) {
-                4 -> 15
+                4 -> 12
                 6 -> 2
-                7 -> 10
+                7 -> 8
                 9 -> 0
-                12 -> 5
+                12 -> 0
                 else -> sides
             }
     val index =
@@ -108,6 +108,40 @@ fun rememberMorphingShape(
             targetValue = 1f,
             animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
         )
+    }
+    return MorphingPolygonShape(morph = morph, progress = progress.value)
+}
+
+/**
+ * Cycles through every M3E shape, starting at a feature-specific offset. Reduced-motion users get
+ * the first shape as a static outline instead of a continuous sequence.
+ */
+@Composable
+fun rememberCyclingMorphingShape(
+    variant: Int,
+    durationMillis: Int = 2200,
+): Shape {
+    val initialIndex =
+        ((variant % EXPRESSIVE_MORPHS.size) + EXPRESSIVE_MORPHS.size) %
+            EXPRESSIVE_MORPHS.size
+    var currentIndex by remember { mutableIntStateOf(initialIndex) }
+    val nextIndex = (currentIndex + 1) % EXPRESSIVE_MORPHS.size
+    val current = EXPRESSIVE_MORPHS[currentIndex]
+    val next = EXPRESSIVE_MORPHS[nextIndex]
+    val morph = remember(current, next) { Morph(current.end, next.end) }
+
+    if (rememberReducedMotion()) {
+        return MorphingPolygonShape(morph = morph, progress = 0f)
+    }
+
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(currentIndex, durationMillis) {
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
+        )
+        currentIndex = nextIndex
     }
     return MorphingPolygonShape(morph = morph, progress = progress.value)
 }

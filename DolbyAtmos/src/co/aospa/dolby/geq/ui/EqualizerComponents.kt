@@ -54,7 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import co.aospa.dolby.ui.rememberMorphingShape
+import co.aospa.dolby.ui.rememberCyclingMorphingShape
 
 /** Lightweight haptic wrapper used by the ported Lunaris components. */
 object HapticFeedbackHelper {
@@ -223,7 +223,7 @@ fun ModernSettingsCard(
             ) {
                 Surface(
                     modifier = Modifier.size(42.dp),
-                    shape = rememberMorphingShape(durationMillis = 650, variant = icon.hashCode()),
+                    shape = rememberCyclingMorphingShape(variant = icon.hashCode()),
                     color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Box(contentAlignment = Alignment.Center) {

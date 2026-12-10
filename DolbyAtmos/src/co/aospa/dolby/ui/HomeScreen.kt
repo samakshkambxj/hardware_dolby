@@ -836,7 +836,7 @@ internal fun RowIcon(
     val accented = active && enabled
     val iconShape =
         if (accented) {
-            rememberMorphingShape(durationMillis = 650, variant = icon)
+            rememberCyclingMorphingShape(variant = icon)
         } else {
             RoundedCornerShape(13.dp)
         }
