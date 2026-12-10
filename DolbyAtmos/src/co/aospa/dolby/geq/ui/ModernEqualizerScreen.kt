@@ -391,6 +391,7 @@ private fun ManagePresetsSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colors = MaterialTheme.colorScheme
+    var presetPendingDelete by remember { mutableStateOf<Preset?>(null) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -497,13 +498,17 @@ private fun ManagePresetsSheet(
                                             color = colors.primary,
                                         )
                                     }
-                                    Icon(
-                                        imageVector = Icons.Rounded.Delete,
-                                        contentDescription =
-                                            stringResource(R.string.dolby_geq_delete_preset),
-                                        tint = colors.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                                    IconButton(
+                                        onClick = { presetPendingDelete = item },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Delete,
+                                            contentDescription =
+                                                stringResource(R.string.dolby_geq_delete_preset),
+                                            tint = colors.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -511,6 +516,20 @@ private fun ManagePresetsSheet(
                 }
             }
         }
+    }
+
+    presetPendingDelete?.let { pending ->
+        ModernConfirmDialog(
+            title = stringResource(R.string.dolby_geq_delete_preset),
+            message = stringResource(R.string.dolby_geq_delete_named_prompt, pending.name),
+            icon = Icons.Rounded.Delete,
+            isDestructive = true,
+            onConfirm = {
+                onDelete(pending)
+                presetPendingDelete = null
+            },
+            onDismiss = { presetPendingDelete = null },
+        )
     }
 }
 

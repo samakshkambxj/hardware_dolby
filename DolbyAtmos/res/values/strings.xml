@@ -64,9 +64,10 @@
     <string name="dolby_geq_rename_preset">Rename preset</string>
     <string name="dolby_geq_delete_preset">Delete preset</string>
     <string name="dolby_geq_delete_preset_prompt">Do you want to delete this preset?</string>
+    <string name="dolby_geq_delete_named_prompt">Delete \'%1$s\'? This cannot be undone.</string>
     <string name="dolby_geq_manage_presets">Manage presets</string>
     <string name="dolby_geq_no_custom_presets">No custom presets yet. Save one from the equalizer first.</string>
-    <string name="dolby_geq_swipe_to_delete">Swipe left to delete a custom preset</string>
+    <string name="dolby_geq_swipe_to_delete">Swipe left or tap the delete icon to remove a custom preset</string>
     <string name="dolby_geq_reset_gains">Reset gains</string>
     <string name="dolby_geq_reset_gains_prompt">Do you want to reset this preset to defaults?</string>
     <string name="dolby_geq_preset_name_exists">Preset name already exists!</string>
@@ -83,6 +84,11 @@
     <string name="frequency_response">Frequency response</string>
     <string name="dolby_eq_readonly_title">Frequency response (read-only)</string>
     <string name="dolby_eq_drag_hint">Drag nodes to shape gain (±10 dB)</string>
+    <string name="dolby_eq_a11y_position">Band %1$d of %2$d</string>
+    <string name="dolby_eq_a11y_previous">Previous band</string>
+    <string name="dolby_eq_a11y_next">Next band</string>
+    <string name="dolby_eq_a11y_increase">Increase gain by 1 dB</string>
+    <string name="dolby_eq_a11y_decrease">Decrease gain by 1 dB</string>
     <string name="dolby_eq_readonly_hint">Switch band mode or pick a compatible preset to edit</string>
     <string name="locked">Locked</string>
     <string name="band_mode_mismatch">Band mode mismatch</string>

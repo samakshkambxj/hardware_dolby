@@ -52,9 +52,16 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import co.aospa.dolby.R
 import co.aospa.dolby.geq.data.BandGain
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -175,6 +182,68 @@ fun InteractiveFrequencyResponseCurve(
         }
 
     val shape = MaterialTheme.shapes.large
+    var accessibilityIndex by remember { mutableIntStateOf(0) }
+    val currentAccessibilityIndex =
+        accessibilityIndex.coerceIn(0, (bandGains.size - 1).coerceAtLeast(0))
+    val accessibilityBand = bandGains.getOrNull(currentAccessibilityIndex)
+    val readOnlyDescription = stringResource(R.string.dolby_eq_readonly_title)
+    val previousBandLabel = stringResource(R.string.dolby_eq_a11y_previous)
+    val nextBandLabel = stringResource(R.string.dolby_eq_a11y_next)
+    val increaseGainLabel = stringResource(R.string.dolby_eq_a11y_increase)
+    val decreaseGainLabel = stringResource(R.string.dolby_eq_a11y_decrease)
+    val bandPositionDescription =
+        if (accessibilityBand == null) {
+            readOnlyDescription
+        } else {
+            stringResource(
+                R.string.dolby_eq_a11y_position,
+                currentAccessibilityIndex + 1,
+                bandGains.size,
+            )
+        }
+    val bandContentDescription =
+        accessibilityBand?.let { band ->
+            "${band.frequency} Hz, ${band.gain / 10f} dB"
+        } ?: readOnlyDescription
+    val accessibilityActions =
+        buildList {
+            if (accessibilityBand != null) {
+                add(
+                    CustomAccessibilityAction(previousBandLabel) {
+                        accessibilityIndex =
+                            (currentAccessibilityIndex - 1).coerceAtLeast(0)
+                        true
+                    }
+                )
+                add(
+                    CustomAccessibilityAction(nextBandLabel) {
+                        accessibilityIndex =
+                            (currentAccessibilityIndex + 1).coerceAtMost(bandGains.lastIndex)
+                        true
+                    }
+                )
+                if (isEditable) {
+                    add(
+                        CustomAccessibilityAction(increaseGainLabel) {
+                            onBandGainChange(
+                                currentAccessibilityIndex,
+                                (accessibilityBand.gain + 10).coerceIn(-100, 100),
+                            )
+                            true
+                        }
+                    )
+                    add(
+                        CustomAccessibilityAction(decreaseGainLabel) {
+                            onBandGainChange(
+                                currentAccessibilityIndex,
+                                (accessibilityBand.gain - 10).coerceIn(-100, 100),
+                            )
+                            true
+                        }
+                    )
+                }
+            }
+        }
 
     Box(modifier = modifier) {
         Canvas(
@@ -183,6 +252,11 @@ fun InteractiveFrequencyResponseCurve(
                     .clip(shape)
                     .background(backgroundColor)
                     .border(width = borderWidth, color = borderColor, shape = shape)
+                    .semantics {
+                        contentDescription = bandContentDescription
+                        stateDescription = bandPositionDescription
+                        customActions = accessibilityActions
+                    }
                     .pointerInput(isEditable, bandGains.size) {
                         if (isEditable && bandGains.size > 1) {
                             detectDragGestures(
@@ -234,6 +308,7 @@ fun InteractiveFrequencyResponseCurve(
                                     if (closestIndex != -1) {
                                         dragPoints = startSnapshot
                                         draggedIndex = closestIndex
+                                        accessibilityIndex = closestIndex
                                         lastHapticDb =
                                             (startSnapshot.getOrElse(closestIndex) { 0f } / 10f)
                                                 .roundToInt()
