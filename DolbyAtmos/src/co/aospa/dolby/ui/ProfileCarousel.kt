@@ -71,6 +71,9 @@ import co.aospa.dolby.R
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 
+internal fun profileIconRes(profile: Int): Int =
+    PROFILE_ICONS[profile] ?: R.drawable.ic_profile_dynamic
+
 private val PROFILE_ICONS =
     mapOf(
         0 to R.drawable.ic_profile_dynamic,

@@ -210,6 +210,7 @@
     <string name="app_profiles_manage">Manage app profiles</string>
     <string name="app_profiles_default">Default</string>
     <string name="app_profiles_change">Change profile</string>
+    <string name="app_profiles_choose_profile">Choose a Dolby profile</string>
     <string name="app_profiles_filter_all">All (%1$d)</string>
     <string name="app_profiles_filter_assigned">Assigned (%1$d)</string>
     <string name="app_profiles_refresh">Refresh apps</string>

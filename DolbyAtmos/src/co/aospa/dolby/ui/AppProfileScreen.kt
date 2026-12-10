@@ -388,14 +388,10 @@ private fun AppProfileItem(
     }
 
     if (showProfileSheet) {
-        ChoiceDialog(
-            title = app.appName,
-            entries = listOf(stringResource(R.string.app_profiles_default)) + profiles,
-            iconRes = R.drawable.ic_profile_dynamic,
-            selectedIndex = if (assignedIndex >= 0) assignedIndex + 1 else 0,
-            onSelect = { index ->
-                onProfileSelected(if (index == 0) -1 else profileValues[index - 1].toInt())
-            },
+        AppProfileSelectionSheet(
+            appName = app.appName,
+            assignedProfile = app.assignedProfile,
+            onProfileSelected = onProfileSelected,
             onDismiss = { showProfileSheet = false },
         )
     }
