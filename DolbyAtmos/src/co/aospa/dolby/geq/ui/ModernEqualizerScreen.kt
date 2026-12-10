@@ -600,7 +600,7 @@ private fun ModernEqualizerContent(
                 currentPreset = preset,
                 customPresetCount = presets.count { it.isUserDefined },
                 enabled = enabled,
-                isActive = enabled,
+                isActive = isActive,
                 onPresetSelected = onPresetSelected,
             )
         }

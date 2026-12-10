@@ -834,10 +834,16 @@ internal fun RowIcon(
 ) {
     val colors = MaterialTheme.colorScheme
     val accented = active && enabled
+    val iconShape =
+        if (accented) {
+            rememberMorphingShape(durationMillis = 650, variant = icon)
+        } else {
+            RoundedCornerShape(13.dp)
+        }
     Box(
         modifier =
             Modifier.size(38.dp)
-                .clip(RoundedCornerShape(13.dp))
+                .clip(iconShape)
                 .background(if (accented) colors.primaryContainer else colors.surface),
         contentAlignment = Alignment.Center,
     ) {

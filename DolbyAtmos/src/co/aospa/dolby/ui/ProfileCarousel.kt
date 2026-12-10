@@ -162,6 +162,7 @@ fun ProfileCarousel(
                 ProfileCard(
                     label = labels[page],
                     iconRes = PROFILE_ICONS[value] ?: R.drawable.ic_profile_dynamic,
+                    shapeVariant = value,
                     isSelected = page == pagerState.currentPage,
                     pageOffset = pageOffset,
                     enabled = enabled,
@@ -203,6 +204,7 @@ fun ProfileCarousel(
 private fun ProfileCard(
     label: String,
     @DrawableRes iconRes: Int,
+    shapeVariant: Int,
     isSelected: Boolean,
     pageOffset: Float,
     enabled: Boolean,
@@ -283,7 +285,10 @@ private fun ProfileCard(
                             .scale(iconScale),
                     shape =
                         if (isSelected) {
-                            rememberMorphingShape(sides = 9)
+                            rememberMorphingShape(
+                                durationMillis = 1400,
+                                variant = shapeVariant,
+                            )
                         } else {
                             CircleShape
                         },
