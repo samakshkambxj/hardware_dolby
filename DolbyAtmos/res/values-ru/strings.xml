@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2023-24 Paranoid Android
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+
+    <!-- Dolby Atmos -->
+    <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_enable">Использовать Dolby Atmos</string>
+    <string name="dolby_profile_title">Выберите профиль</string>
+    <string name="dolby_preset">Графический эквалайзер</string>
+    <string name="dolby_off">Выкл.</string>
+    <string name="dolby_on">Вкл.</string>
+    <string name="dolby_low">Низкий</string>
+    <string name="dolby_medium">Средний</string>
+    <string name="dolby_high">Высокий</string>
+    <string name="dolby_max">Максимум</string>
+    <string name="dolby_unknown">Неизвестно</string>
+    <string name="dolby_retry">Повторить</string>
+    <string name="dolby_close">Закрыть</string>
+    <string name="dolby_on_with_profile">Вкл. (%1$s)</string>
+    <string name="dolby_category_settings">Настройки</string>
+    <string name="dolby_bass_enhancer">Усиление басов</string>
+    <string name="dolby_dialogue_enhancer">Усиление диалогов</string>
+    <string name="dolby_spk_virtualizer">Объёмный звук динамика</string>
+    <string name="dolby_hp_virtualizer">Объёмный звук в наушниках</string>
+    <string name="dolby_stereo_widening">Расширение стерео</string>
+    <string name="dolby_volume_leveler">Выравнивание громкости</string>
+    <string name="dolby_connect_headphones">Подключите наушники</string>
+    <string name="dolby_reset_profile">Сбросить настройки</string>
+    <string name="dolby_reset_profile_toast">Настройки профиля «%1$s» сброшены</string>
+
+    <!-- Dolby profiles -->
+    <string name="dolby_profile_dynamic">Динамический</string>
+    <string name="dolby_profile_video">Кино и видео</string>
+    <string name="dolby_profile_music">Музыка</string>
+    <string name="dolby_profile_spatialaudio">Пространственный звук</string>
+    <string name="dolby_profile_mobility">В пути</string>
+    <string name="dolby_profile_commute">Поездка</string>
+    <string name="dolby_profile_travel">Путешествие</string>
+    <string name="dolby_profile_game">Игры</string>
+    <string name="dolby_profile_voice">Голос</string>
+    <string name="dolby_profile_custom">Пользовательский</string>
+
+    <!-- Dolby equalizer presets -->
+    <string name="dolby_preset_default">Плоский (выкл.)</string>
+    <string name="dolby_preset_rock">Рок</string>
+    <string name="dolby_preset_jazz">Джаз</string>
+    <string name="dolby_preset_pop">Поп</string>
+    <string name="dolby_preset_classical">Классика</string>
+    <string name="dolby_preset_hiphop">Хип-хоп</string>
+    <string name="dolby_preset_blues">Блюз</string>
+    <string name="dolby_preset_electronic">Электронная музыка</string>
+    <string name="dolby_preset_country">Кантри</string>
+    <string name="dolby_preset_dance">Танцевальная музыка</string>
+    <string name="dolby_preset_metal">Метал</string>
+
+    <!-- Dolby equalizer UI -->
+    <string name="dolby_geq_slider_label_gain">Усиление</string>
+    <string name="dolby_geq_preset">Пресет</string>
+    <string name="dolby_geq_preset_name">Название пресета</string>
+    <string name="dolby_geq_new_preset">Новый пресет</string>
+    <string name="dolby_geq_rename_preset">Переименовать пресет</string>
+    <string name="dolby_geq_delete_preset">Удалить пресет</string>
+    <string name="dolby_geq_delete_preset_prompt">Удалить этот пресет?</string>
+    <string name="dolby_geq_delete_named_prompt">Удалить «%1$s»? Это действие нельзя отменить.</string>
+    <string name="dolby_geq_manage_presets">Управление пресетами</string>
+    <string name="dolby_geq_no_custom_presets">Пользовательских пресетов пока нет. Сначала сохраните пресет в эквалайзере.</string>
+    <string name="dolby_geq_swipe_to_delete">Проведите влево или нажмите значок удаления, чтобы удалить пользовательский пресет</string>
+    <string name="dolby_geq_reset_gains">Сбросить уровни</string>
+    <string name="dolby_geq_reset_gains_prompt">Сбросить этот пресет к настройкам по умолчанию?</string>
+    <string name="dolby_geq_preset_name_exists">Пресет с таким названием уже существует!</string>
+    <string name="dolby_geq_preset_name_empty">Название пресета не может быть пустым</string>
+    <string name="dolby_geq_preset_name_too_long">Слишком длинное название пресета!</string>
+    <string name="dolby_save_preset">Сохранить пресет</string>
+    <string name="dolby_preset_saved">Пресет сохранён</string>
+    <string name="dolby_preset_deleted">Пресет удалён</string>
+    <string name="dolby_gains_reset">Уровни сброшены</string>
+    <string name="dolby_profile_reset">Профиль сброшен</string>
+    <string name="dolby_equalizer_summary">Настройте звучание каждой частоты</string>
+    <string name="dolby_eq_view_curve">Кривая</string>
+    <string name="dolby_eq_view_sliders">Ползунки</string>
+    <string name="frequency_response">Амплитудно-частотная характеристика</string>
+    <string name="dolby_eq_readonly_title">АЧХ (только просмотр)</string>
+    <string name="dolby_eq_drag_hint">Перемещайте точки, чтобы настроить усиление (±10 дБ)</string>
+    <string name="dolby_eq_a11y_position">Полоса %1$d из %2$d</string>
+    <string name="dolby_eq_a11y_previous">Предыдущая полоса</string>
+    <string name="dolby_eq_a11y_next">Следующая полоса</string>
+    <string name="dolby_eq_a11y_increase">Увеличить усиление на 1 дБ</string>
+    <string name="dolby_eq_a11y_decrease">Уменьшить усиление на 1 дБ</string>
+    <string name="dolby_eq_readonly_hint">Выберите другой режим полос или совместимый пресет для редактирования</string>
+    <string name="locked">Заблокировано</string>
+    <string name="band_mode_mismatch">Несовместимый режим полос</string>
+    <string name="band_mode_mismatch_desc">Этот пресет (%1$s) нельзя редактировать в режиме %2$s.</string>
+    <string name="dolby_eq_switch_to_mode">Переключить на %1$s</string>
+    <string name="band_configuration">Конфигурация полос</string>
+    <string name="choose_equalizer_precision">Выберите точность эквалайзера: больше полос — точнее настройка</string>
+    <string name="band_tuner">Настройка полос</string>
+    <string name="band_tuner_desc">Переключайтесь между полосами и точно настраивайте усиление с шагом 0,1 дБ</string>
+    <string name="band_tuner_position">Полоса %1$d из %2$d</string>
+    <string name="band_tuner_label">Полоса %1$d · %2$s</string>
+    <string name="band_tuner_previous">Предыдущая полоса</string>
+    <string name="band_tuner_next">Следующая полоса</string>
+    <string name="band_tuner_decrement">−0,1 дБ</string>
+    <string name="band_tuner_reset">0 дБ</string>
+    <string name="band_tuner_increment">+0,1 дБ</string>
+
+    <!-- Dolby intelligent EQ -->
+    <string name="dolby_ieq">Интеллектуальный эквалайзер</string>
+    <string name="dolby_balanced">Сбалансированный</string>
+    <string name="dolby_warm">Тёплый</string>
+    <string name="dolby_detailed">Детальный</string>
+
+    <!-- Compose UI -->
+    <string name="dolby_home">Главная</string>
+    <string name="dolby_equalizer">Эквалайзер</string>
+    <string name="dolby_equalizer_actions">Действия эквалайзера</string>
+    <string name="dolby_more_options">Дополнительные параметры</string>
+    <string name="dolby_immersive_audio">Иммерсивный звук</string>
+    <string name="dolby_section_profile">Профиль</string>
+    <string name="dolby_section_profile_meta">Настройка для устройства</string>
+    <string name="dolby_section_sound">Звук</string>
+    <string name="dolby_section_devices">Устройства</string>
+    <string name="dolby_section_apps">Приложения</string>
+    <string name="dolby_phone_speaker">Динамик телефона</string>
+    <string name="dolby_headphones">Наушники</string>
+    <string name="dolby_profile_movie">Кино</string>
+    <string name="dolby_profile_spatial">Пространственный звук</string>
+    <string name="dolby_bass_enhancer_summary">Усиливает низкие частоты</string>
+    <string name="dolby_dialogue_enhancer_summary">Выделяет голоса на фоне остальных звуков</string>
+    <string name="dolby_dialogue_level_off_summary">Не изменять исходную громкость диалогов</string>
+    <string name="dolby_dialogue_level_low_summary">Небольшое усиление тихой речи</string>
+    <string name="dolby_dialogue_level_medium_summary">Сбалансированная чёткость голоса для повседневного прослушивания</string>
+    <string name="dolby_dialogue_level_high_summary">Более выразительная речь в насыщенном звуковом миксе</string>
+    <string name="dolby_dialogue_level_max_summary">Максимальное выделение диалогов</string>
+    <string name="dolby_current_choice">Текущее значение: %1$s</string>
+    <string name="dolby_volume_leveler_summary">Выравнивает громкие и тихие сцены</string>
+    <string name="dolby_spk_virtualizer_summary">Расширяет звучание встроенных динамиков</string>
+    <string name="dolby_hp_virtualizer_summary">Пространственный звук в наушниках</string>
+    <string name="dolby_hp_virtualizer_strength">Интенсивность объёмного звука</string>
+    <string name="dolby_hp_virtualizer_strength_summary">Настраивает ширину виртуального объёмного звучания</string>
+    <string name="dolby_stereo_widening_summary">Расширяет стереопанораму</string>
+    <string name="dolby_graphic_equalizer_summary">%1$s · 10 / 15 / 20 полос</string>
+    <string name="dolby_reset_profile_title">Сбросить профиль «%1$s»?</string>
+    <string name="dolby_reset_profile_message">Уровни эквалайзера и параметры звука этого профиля будут сброшены. Остальные профили не изменятся.</string>
+    <string name="dolby_reset">Сбросить</string>
+    <string name="dolby_eq_response">АЧХ</string>
+    <string name="dolby_eq_bands">Полосы</string>
+    <string name="dolby_eq_db_range">±10 дБ</string>
+    <string name="dolby_eq_save_preset">Сохранить как новый пресет</string>
+    <string name="dolby_eq_save_changes">Сохранить изменения</string>
+    <string name="dolby_eq_custom">Пользовательский</string>
+    <string name="dolby_new">Новый</string>
+    <string name="dolby_eq_hint">Изменения сразу применяются к профилю %1$s · удерживайте пресет, чтобы переименовать</string>
+    <string name="dolby_eq_frequency_32">32</string>
+    <string name="dolby_eq_frequency_64">64</string>
+    <string name="dolby_eq_frequency_125">125</string>
+    <string name="dolby_eq_frequency_250">250</string>
+    <string name="dolby_eq_frequency_500">500</string>
+    <string name="dolby_eq_frequency_1k">1 кГц</string>
+    <string name="dolby_eq_frequency_2k">2 кГц</string>
+    <string name="dolby_eq_frequency_4k">4 кГц</string>
+    <string name="dolby_eq_frequency_8k">8 кГц</string>
+    <string name="dolby_eq_frequency_16k">16 кГц</string>
+
+    <!-- Advanced tab -->
+    <string name="dolby_advanced">Дополнительно</string>
+    <string name="dolby_section_tone">Тон</string>
+    <string name="dolby_section_advanced">Точная настройка</string>
+    <string name="dolby_bass">Басы</string>
+    <string name="dolby_mid">Средние</string>
+    <string name="dolby_treble">Высокие</string>
+    <string name="dolby_bass_level">Уровень басов</string>
+    <string name="dolby_mid_level">Уровень средних частот</string>
+    <string name="dolby_treble_level">Уровень высоких частот</string>
+    <string name="dolby_bass_curve">Характер басов</string>
+    <string name="dolby_bass_curve_balanced">Сбалансированный</string>
+    <string name="dolby_bass_curve_sub_boost">Усиление саббаса</string>
+    <string name="dolby_bass_curve_punch">Ударный</string>
+    <string name="dolby_bass_curve_balanced_summary">Ровные низкие частоты без чрезмерного усиления</string>
+    <string name="dolby_bass_curve_sub_boost_summary">Подчёркивает самые низкие частоты</string>
+    <string name="dolby_bass_curve_punch_summary">Придаёт басам более собранное и резкое звучание</string>
+    <string name="dolby_bass_summary">Низкочастотный фильтр поверх настроек эквалайзера</string>
+    <string name="dolby_mid_summary">Подчёркивает вокал и инструменты в среднем диапазоне</string>
+    <string name="dolby_treble_summary">Добавляет воздушность и детализацию высоким частотам</string>
+    <string name="dolby_volume_leveler_amount">Степень выравнивания громкости</string>
+    <string name="dolby_volume_leveler_amount_summary">Определяет, насколько сильно выравнивается громкость тихих и громких сцен</string>
+    <string name="dolby_ieq_amount">Интенсивность интеллектуального эквалайзера</string>
+    <string name="dolby_ieq_amount_summary">Интенсивность выбранного пресета интеллектуального эквалайзера</string>
+    <string name="dolby_dialogue_ducking">Приглушение фонового звука</string>
+    <string name="dolby_dialogue_ducking_summary">Определяет, насколько приглушается фон во время речи</string>
+    <string name="dolby_virtual_bass">Виртуальный бас</string>
+    <string name="dolby_virtual_bass_summary">Усиливает ощущение низких частот на небольших динамиках</string>
+    <string name="dolby_reverb_suppression">Подавление реверберации</string>
+    <string name="dolby_reverb_suppression_summary">Убирает нежелательное эхо из звукового микса</string>
+    <string name="dolby_reverb_amount">Степень подавления реверберации</string>
+    <string name="dolby_reverb_amount_summary">Определяет интенсивность подавления эха</string>
+
+    <!-- Per-app audio profiles -->
+    <string name="app_profiles_title">Аудиопрофили приложений</string>
+    <string name="app_profiles_section_meta">Звук для каждого приложения</string>
+    <string name="app_profiles_back">Назад</string>
+    <string name="app_profiles_description">Автоматически переключать профили Dolby в зависимости от активного приложения</string>
+    <string name="app_profiles_search_hint">Поиск приложений…</string>
+    <string name="app_profiles_no_apps">Приложения не найдены</string>
+    <string name="app_profiles_loading">Загрузка приложений…</string>
+    <string name="app_profiles_clear_all">Очистить все профили приложений</string>
+    <string name="app_profiles_clear_all_message">Удалить все назначения профилей для приложений и восстановить профиль по умолчанию?</string>
+    <string name="app_profiles_manage">Управление профилями приложений</string>
+    <string name="app_profiles_default">По умолчанию</string>
+    <string name="app_profiles_change">Изменить профиль</string>
+    <string name="app_profiles_choose_profile">Выберите профиль Dolby</string>
+    <string name="app_profiles_filter_all">Все (%1$d)</string>
+    <string name="app_profiles_filter_assigned">Назначенные (%1$d)</string>
+    <string name="app_profiles_refresh">Обновить список приложений</string>
+    <string name="app_profiles_auto_switch">Автоматическое переключение профилей</string>
+    <string name="app_profiles_show_toasts">Показывать уведомления о профиле</string>
+    <string name="app_profiles_permission_title">Требуется доступ к статистике использования</string>
+    <string name="app_profiles_permission_message">Разрешите Dolby Atmos определять активное приложение, чтобы применять назначенные ему профили.</string>
+    <string name="app_profiles_permission_grant">Предоставить разрешение</string>
+    <string name="app_profiles_unknown_error">Не удалось загрузить установленные приложения</string>
+    <string name="app_profile_reset_toast">Профиль сброшен по умолчанию</string>
+    <string name="app_profile_set_toast">Установлен профиль %1$s</string>
+    <string name="app_profiles_cleared_toast">Все профили приложений очищены</string>
+    <string name="app_profile_switch_toast">Dolby: %1$s (%2$s)</string>
+    <string name="app_profile_restore_toast">Dolby: %1$s (по умолчанию)</string>
+
+    <!-- Preset import/export -->
+    <string name="preset_import_export">Импорт и экспорт пресетов</string>
+    <string name="preset_import_title">Импорт пресетов</string>
+    <string name="preset_import_summary">Восстановите пресеты из файла .ldp или буфера обмена</string>
+    <string name="preset_export_single">Экспортировать пресет</string>
+    <string name="preset_import_single">Один файл</string>
+    <string name="preset_import_batch_short">Пакетный импорт</string>
+    <string name="preset_export_batch">Экспортировать все пресеты</string>
+    <string name="preset_copy_clipboard">Копировать в буфер обмена</string>
+    <string name="preset_paste_clipboard">Из буфера обмена</string>
+    <string name="preset_share">Поделиться пресетом</string>
+    <string name="preset_export_success">Пресет успешно экспортирован</string>
+    <string name="preset_import_named_success">Импортирован пресет «%1$s»</string>
+    <string name="preset_batch_export_success">Экспортировано пресетов: %1$d</string>
+    <string name="preset_batch_import_success">Импортировано пресетов: %1$d из %2$d</string>
+    <string name="preset_operation_failed">Не удалось выполнить операцию: %1$s</string>
+    <string name="preset_custom_presets">Ваши пользовательские пресеты</string>
+    <string name="preset_clipboard_success">Пресет скопирован в буфер обмена</string>
+    <string name="preset_processing">Обработка…</string>
+    <string name="preset_batch_export_prompt">Экспортировать все пользовательские пресеты (%1$d) в один файл?</string>
+    <string name="preset_export_all">Экспортировать все</string>
+    <string name="preset_search_hint">Поиск пресетов…</string>
+    <string name="preset_search_no_results">По запросу ничего не найдено</string>
+    <string name="preset_filter_all">Все</string>
+    <string name="preset_filter_stock">Стандартные</string>
+    <string name="preset_filter_custom">Пользовательские</string>
+    <string name="preset_filter_autoeq">AutoEQ</string>
+
+    <!-- AutoEQ -->
+    <string name="dolby_autoeq_title">Применить профиль AutoEQ</string>
+    <string name="dolby_autoeq_applied">Применён AutoEQ для %1$s</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
+    <string name="dolby_autoeq_search_hint">Поиск профилей наушников…</string>
+    <string name="dolby_autoeq_currently_applied">Уже применён</string>
+    <string name="dolby_autoeq_clear">Очистить поиск</string>
+    <string name="dolby_autoeq_search">Поиск</string>
+    <string name="dolby_autoeq_active">Активный профиль</string>
+    <string name="dolby_autoeq_selected">Выбранный профиль</string>
+    <string name="dolby_autoeq_download_failed">Не удалось загрузить профиль для %1$s</string>
+    <string name="dolby_autoeq_load_failed">Не удалось загрузить профили AutoEQ</string>
+    <string name="dolby_autoeq_loading">Загрузка профилей AutoEQ…</string>
+    <string name="dolby_autoeq_no_results">Подходящие профили наушников не найдены</string>
+    <string name="dolby_autoeq_results_count">Профилей: %1$d</string>
+
+</resources>
